@@ -76,7 +76,7 @@ categories:
 
 源码文件：`E:\phpstudy_pro\WWW\pikachu\vul\burteforce\bf_server.php`
 
-② 服务器执行 `showvcode.php` 那张图。验证码的生成：
+服务器执行 `showvcode.php` 生成的那张图，验证码是这样来的：
 
 {% asset_img 02-showvcode-source.jpeg %}
 *图 4　showvcode.php 源码*
