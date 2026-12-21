@@ -27,9 +27,9 @@ c:"4061  EB 0A        nSEH：向前跳 10 字节\n4063  90 90        nSEH 余下
 {r:[R.sc("407C　shellcode","D9 CB BE B9 23… 共 61 字节"),R.sled("4069　NOP 滑板","19 个 90"),R.evil("4065　SEH 指针","← 系统按链走到这里",1),R.nex("4061　nSEH","EB 0A"),R.buf("填充字节","……")],
 d:"EFS 解析畸形 URI 时会先访问一个越界指针，立刻抛出访问违例——函数根本执行不到 ret，覆盖返回地址这条路在此完全无效。于是系统按 SEH 链往下找，走到被改过的那条记录，准备调用它的 handler。",
 c:"// 解析畸形 URI → 访问越界指针\n// → 访问违例（ACCESS_VIOLATION）\n// → 函数执行不到 ret，返回地址那条路走不通\n// → 系统开始按 SEH 链找 handler"},
-{r:[R.sc("407C　shellcode","等待被跳进来"),R.sled("4069　NOP 滑板","19 个 90"),R.seh("4065　SEH 指针","pop pop ret 地址（正被调用）"),R.nex("4061　nSEH","ret 将落到这里"),R.paper("系统压入：办完回哪去","handler 的返回地址"),R.paper("系统压入：事故报告在哪","异常记录指针"),R.paper("系统压入：建立当前帧的位置","指向栈上那条记录（4061）")],
-d:"系统调用 handler 时先压入返回地址和参数——就是那几张挡路的纸。pop 让栈顶下移一格，ret 读出当前栈顶的值当下一跳。pop 两次再 ret，等于把纸一张张扔掉，露出下面那条记录。点「执行 pop pop ret」按钮试试。",
-c:"handler:          ; 这段就在 ImageLoad.dll 里\npop               ; 扔掉「办完回哪去」\npop               ; 扔掉「事故报告在哪」\nret               ; 读走「建立当前帧的位置」\n                  ; → 跳向 4061，也就是 nSEH",
+{r:[R.sc("407C　shellcode","等待被跳进来"),R.sled("4069　NOP 滑板","19 个 90"),R.seh("4065　SEH 指针","pop pop ret 地址（正被调用）"),R.nex("4061　nSEH","EB 0A，ret 将落到这里"),R.buf("填充字节","nSEH 下方先是填充字节"),R.paper("系统压入：建立当前帧的位置","指向栈上那条记录（4061），ret 读走它"),R.paper("系统压入：事故报告在哪","异常记录指针"),R.paper("系统压入：办完回哪去","handler 的返回地址，就在栈顶")],
+d:"系统调用 handler 前，会先把返回地址和异常处理的参数压到栈顶方向（比填充字节更低的地址）——就是那几张挡路的纸。注意从栈顶往上依次是：返回地址、异常记录指针、建立当前帧的位置；nSEH 下方先是填充字节，再往下才是这三张纸。pop 弹走栈顶一张，pop 再弹一张，ret 读走第三张——它天然指向栈上那条 SEH 记录（4061），执行流就回到 nSEH。点「执行 pop pop ret」按钮试试。",
+c:"handler:          ; 这段就在 ImageLoad.dll 里\npop               ; 弹走「办完回哪去」= 返回地址（栈顶）\npop               ; 弹走「事故报告在哪」= 异常记录指针\nret               ; 读走「建立当前帧的位置」= 指向 4061\n                  ; → 跳向 4061，也就是 nSEH",
 act:1},
 {r:[R.sc("407C　shellcode","← 正在执行：D9 CB BE B9 23… 共 61 字节",1),R.sled("407B　最后一个 90","滑板尽头，下一步就是 shellcode"),R.nex("406D　落点","4063 + 0A = 406D，第 5 个 NOP，还在滑板里"),R.sled("4069　滑板起点","19 个 90 从这里开始"),R.seh("4065　SEH 指针","pop pop ret 地址（已用过）"),R.nex("4061　nSEH：EB 0A 已执行","跳到 406D")],
 d:"ret 落回栈上那条记录（4061），EB 0A 一跳到 406D——注意它落在滑板中间，不是直接落在 shellcode 上。接着一路 90 滑到 407B，407C 起才是 shellcode。计算器弹出，就证明机器码在目标进程里跑起来了。",
@@ -56,7 +56,7 @@ num.textContent=String(cur+1);
 for(i=0;i<btns.length;i++){btns[i].className=(i===cur?"is-on":"");}
 fire.className="seh-fire"+(s.act?" on":"");
 fire.textContent=torn?"还原到执行前":"执行 pop pop ret";
-foot.textContent=(torn?"已撕掉 3 张：返回地址、异常记录指针、被 ret 读走的地址":"");
+foot.textContent=(torn?"已弹走 3 张：返回地址「办完回哪去」、异常记录「事故报告在哪」、被 ret 读走的「建立当前帧的位置」":"");
 }
 for(var b=0;b<btns.length;b++){(function(k){btns[k].addEventListener("click",function(){if(k!==cur){cur=k;torn=false;render();}});})(b);}
 fire.addEventListener("click",function(){torn=!torn;render();});
